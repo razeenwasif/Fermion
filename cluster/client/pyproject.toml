@@ -1,0 +1,27 @@
+[project]
+name = "nexus-track"
+version = "0.1.0"
+description = "Experiment tracking for ML training runs and Nexus clusters: drop-in wandb core API, standard library only."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["ml", "experiment-tracking", "wandb", "training", "metrics", "nexus"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/razeenwasif/Nexus"
+Repository = "https://github.com/razeenwasif/Nexus"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["nexus_track*"]

@@ -1,0 +1,22 @@
+# nexus-coordinator's view of the cluster. Copy to ~/.duet/cluster.toml on the coordinator machine,
+# or generate one with `nexus init`.
+interconnect = "1 GbE"
+# Optional: accounts allowed to submit jobs through the cloud bridge.
+owners = ["you@example.com"]
+
+[[node]]
+id = "gpu-node"
+name = "gpu-node"
+machine = "workstation"           # optional: the computer's own name, shown in Fleet and Silicon
+role = "head"
+accent = "copper"
+url = "http://192.0.2.10:7421"
+
+[[node]]
+id = "coordinator"
+name = "coordinator"
+machine = "mini-server"
+role = "worker"
+accent = "lavender"
+url = "http://127.0.0.1:7421"     # the coordinator runs on this machine
+cpu_first = true                  # CPU jobs try this node first, and go elsewhere when it can't take them

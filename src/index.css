@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+/* Nexus palette — "velvet". RGB triples for Tailwind alpha syntax (see
+ * tailwind config). Single theme.
+ *
+ * A deep charcoal with a faint violet undertone instead of pure black;
+ * depth comes from tonal steps and soft shadows rather than hairline
+ * borders, a fine grain sits over everything, and every corner is
+ * rounded. One cool ice accent. `--nexus-cyan` / `--nexus-pink` point to
+ * a neutral so components copied from the shared codebase that used
+ * Oracle's tints render as quiet monochrome instead of a rainbow.
+ *
+ * To change the accent, change `--nexus-accent` (e.g. lilac 199 182 240,
+ * sage 169 214 192, ember 236 184 154) — everything derives from it.
+ */
+:root {
+  --nexus-bg:     12 12 17;      /* base canvas */
+  --nexus-accent: 180 198 230;   /* ice */
+  --nexus-cyan:   226 232 240;
+  --nexus-pink:   226 232 240;
+  --nexus-text:   236 235 242;
+  --nexus-muted:  156 154 171;
+
+  /* Surface steps, lowest to highest. */
+  --v-void: #070709;
+  --v-s1:   #121218;
+  --v-s2:   #17171f;
+  --v-s3:   #1e1e28;
+  --v-dim:  #6a6878;
+  --v-faint:#3b3a47;
+  --v-ok:   #8fd8b5;
+  --v-warn: #eac58a;
+  --v-err:  #ee9a9a;
+
+  /* Raised: a faint top highlight plus a long soft drop. Sunk: pressed in. */
+  --v-raise: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 0 rgba(0, 0, 0, 0.4), 0 24px 48px -28px rgba(0, 0, 0, 0.85);
+  --v-sink:  inset 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+}
+
+@layer base {
+  body {
+    @apply text-oracle-text font-sans antialiased overflow-hidden;
+    margin: 0;
+    font-feature-settings: "cv11", "ss01";
+    background:
+      radial-gradient(1200px 700px at 12% -10%, rgb(var(--nexus-accent) / 0.07), transparent 60%),
+      radial-gradient(900px 600px at 110% 110%, rgba(120, 100, 180, 0.06), transparent 60%),
+      rgb(var(--nexus-bg));
+  }
+
+  /* Velvet grain over the whole app. Static, non-interactive. */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2147483000;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@layer components {
+  /* Card — the one surface. Tonal gradient, top highlight, soft drop;
+   * no border. `.glass-panel` (used by the tabs built before the
+   * redesign) renders as the same surface so the whole app reads as one
+   * material. Radius comes from the element's rounded-* class, defaulting
+   * to 20px. */
+  .panel,
+  .glass-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    background: linear-gradient(180deg, var(--v-s2), var(--v-s1));
+    box-shadow: var(--v-raise);
+  }
+  .glass-panel { border: 0 !important; }
+
+  /* Floating overlay card (Fleet map panels, the timeline dock). */
+  .hud {
+    border-radius: 18px;
+    background: rgba(24, 24, 32, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 36px -16px rgba(0, 0, 0, 0.9);
+  }
+
+  /* Pressed-in field: search, inputs, the command box. */
+  .sunk {
+    background: #0e0e13;
+    box-shadow: var(--v-sink);
+  }
+
+  .glass-button {
+    @apply flex items-center justify-center gap-2 transition-all duration-300 relative overflow-hidden;
+    border-radius: 999px;
+    background: var(--v-s3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .glass-button:hover { background: #24242f; }
+  .glass-button.active {
+    @apply text-white;
+    background: rgb(var(--nexus-accent) / 0.16);
+  }
+
+  /* Small label — sentence case, quiet. */
+  .caps {
+    font-size: 11px;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    font-weight: 500;
+    color: var(--v-dim);
+  }
+
+  /* Status and info chips. */
+  .pill {
+    @apply inline-flex items-center gap-1.5 h-[22px] px-2.5 rounded-full text-[11px] font-medium whitespace-nowrap;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgb(var(--nexus-muted));
+  }
+
+  /* Text inputs: recessed, rounded. */
+  .field {
+    @apply w-full h-9 px-3 rounded-xl text-[13px] outline-none transition-shadow;
+    background: #0d0d12;
+    color: rgb(var(--nexus-text));
+    box-shadow: var(--v-sink);
+  }
+  .field:focus { box-shadow: var(--v-sink), 0 0 0 1.5px rgb(var(--nexus-accent) / 0.55); }
+  .field::placeholder { color: var(--v-faint); }
+  textarea.field { @apply h-auto py-2 leading-relaxed resize-none; }
+
+  /* Buttons are pills. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full text-[12.5px] font-medium whitespace-nowrap transition-colors disabled:opacity-45 disabled:cursor-not-allowed;
+    background: var(--v-s3);
+    color: rgb(var(--nexus-text));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 14px -8px rgba(0, 0, 0, 0.8);
+  }
+  .btn:hover:not(:disabled) { background: #24242f; }
+  .btn-primary {
+    color: #0c0c11;
+    background: linear-gradient(160deg, #fff, rgb(var(--nexus-accent)));
+    box-shadow: 0 10px 24px -10px rgb(var(--nexus-accent) / 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(160deg, #fff, rgb(var(--nexus-accent) / 0.85)); }
+  .btn-ghost { background: transparent; box-shadow: none; color: rgb(var(--nexus-muted)); }
+  .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); color: rgb(var(--nexus-text)); }
+  .btn-danger { color: var(--v-err); background: rgba(238, 154, 154, 0.08); box-shadow: inset 0 0 0 1px rgba(238, 154, 154, 0.12); }
+  .btn-danger:hover:not(:disabled) { background: rgba(238, 154, 154, 0.14); }
+  .btn-accent { color: rgb(var(--nexus-accent)); background: rgb(var(--nexus-accent) / 0.1); box-shadow: inset 0 0 0 1px rgb(var(--nexus-accent) / 0.12); }
+  .btn-accent:hover:not(:disabled) { background: rgb(var(--nexus-accent) / 0.16); }
+
+  /* Progress: a recessed pill track with a glowing fill. Set the fill
+   * width inline on the child <i>. (Class name kept from the slash-bar
+   * era so call sites don't change.) */
+  .slash-bar {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  .slash-bar > i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgb(var(--nexus-accent) / 0.35), rgb(var(--nexus-accent)));
+    box-shadow: 0 0 10px rgb(var(--nexus-accent) / 0.6);
+  }
+
+  .status-dot {
+    @apply w-2 h-2 rounded-full shadow-[0_0_10px_currentColor];
+  }
+}
+
+/* Scrollbars — thin, rounded, nearly invisible until needed. */
+.custom-scrollbar { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) transparent; }
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
+
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.nav-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) rgba(255, 255, 255, 0.04);
+}
+.nav-scrollbar::-webkit-scrollbar { height: 5px; }
+.nav-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+  margin: 0 8px;
+}
+.nav-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
+
+/* Live dot at the head of a running timeline pill — slow breathing. */
+@keyframes nexus-breathe { 50% { opacity: 0.55; transform: scale(0.85); } }
+.animate-nexus-breathe { animation: nexus-breathe 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nexus-breathe { animation: none; }
+}

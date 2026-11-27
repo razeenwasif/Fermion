@@ -1,0 +1,38 @@
+[project]
+name = "nexus-cluster"
+version = "0.1.0"
+description = "Nexus cluster backend: nexus-agent (one per node) and nexus-coordinator (placement, queue, inference, local UI)."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "psutil>=5.9", "httpx>=0.27"]
+
+[project.urls]
+Homepage = "https://github.com/razeenwasif/Nexus"
+Repository = "https://github.com/razeenwasif/Nexus"
+
+[project.optional-dependencies]
+# The coordinator's Firestore bridge. Agents don't need it.
+bridge = ["firebase-admin>=7.0,<8.0"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "pillow>=10"]   # pillow: the Diffuse tests
+# Diffuse's image server (nexus_cluster/diffuse), in its own environment on the GPU node: deploy.sh diffuse.
+# PyTorch is installed first, from its CUDA index on NVIDIA nodes.
+diffuse = ["diffusers>=0.32", "transformers>=4.46", "accelerate>=1.0", "safetensors>=0.4", "pillow>=10", "spandrel>=0.4",
+           "sentencepiece>=0.2", "protobuf>=4", "torchsde>=0.2.6",   # torchsde: the DPM++ SDE sampler
+           # 4-bit (nf4) pipelines such as Ideogram 4's: CUDA only
+           "bitsandbytes>=0.45; sys_platform != 'darwin'"]
+
+[project.scripts]
+nexus-agent = "nexus_cluster.agent.__main__:main"
+nexus-coordinator = "nexus_cluster.server.__main__:main"
+nexus = "nexus_cluster.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["nexus_cluster*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
