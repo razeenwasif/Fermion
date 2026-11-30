@@ -1,0 +1,21 @@
+# Copy to hosts.toml and edit. Used by `duetbench cluster` and `duetbench net`.
+# The coordinator (the machine you run the command on) reaches each host over SSH.
+# Use ssh = "local" for the machine you are on.
+
+[[host]]
+name = "forge"
+ssh = "forge"                          # ssh alias / user@host (Tailscale MagicDNS name works)
+# os = "windows"                       # uncomment while forge boots Windows (OpenSSH server, cmd.exe shell);
+#                                      # and set python = ".venv\\Scripts\\python.exe"
+repo = "~/duet-bench"                  # checkout of this repo on forge
+python = ".venv/bin/python"            # relative to repo
+lan_addr = "192.168.1.20"              # LAN IP other nodes use for the network test / Ray
+slots = { cpu = 6, gpu = 1 }           # concurrent CPU tasks and GPU tasks
+
+[[host]]
+name = "mini"
+ssh = "mini"
+repo = "~/duet-bench"
+python = ".venv/bin/python"
+lan_addr = "192.168.1.21"
+slots = { cpu = 4, gpu = 1 }

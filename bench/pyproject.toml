@@ -1,0 +1,27 @@
+[project]
+name = "duetbench"
+version = "0.1.0"
+description = "Hardware comparison suite for the Duet cluster: forge (RTX 4090 PC) vs mini (M6 Mac mini)"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2", "psutil"]
+
+[project.optional-dependencies]
+data = ["pandas>=2.2", "polars", "pyarrow", "scipy", "scikit-learn", "xgboost", "orjson"]
+ci = ["pytest", "pytest-xdist"]
+ai = ["torch", "torchvision"]           # on forge install the CUDA build first (scripts/setup_linux.sh)
+mac = ["coremltools", "mlx"]            # Neural Engine (Core ML) and MLX benches
+cuda = ["cupy-cuda12x[ctk]"]            # CUDA C RawKernel bench ([ctk] bundles the CUDA headers); Triton ships with Linux torch
+cluster = ["ray[default]"]              # only for --backend ray
+
+[project.scripts]
+duetbench = "duetbench.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["duetbench*"]
+
+[tool.setuptools.package-data]
+"duetbench.kernels" = ["c/*.c", "js/*.js", "rust/Cargo.toml", "rust/src/*.rs"]

@@ -1,0 +1,6 @@
+[project]
+name = "hello-duet"
+version = "0.1.0"
+description = "A tiny Duet job: fits a line with gradient descent and reports progress, a loss curve and an output file."
+requires-python = ">=3.12"
+dependencies = ["numpy>=2"]

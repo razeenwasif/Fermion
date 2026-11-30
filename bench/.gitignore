@@ -1,0 +1,9 @@
+.venv/
+.work/
+.cache/
+results/
+hosts.toml
+__pycache__/
+*.pyc
+*.egg-info/
+.DS_Store

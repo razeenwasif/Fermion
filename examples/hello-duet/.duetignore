@@ -1,0 +1,2 @@
+# Duet skips .git, .venv and data/ already; list anything else to keep off the nodes.
+*.log
