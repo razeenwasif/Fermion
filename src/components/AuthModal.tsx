@@ -101,7 +101,7 @@ export const AuthModal = ({ open, initialMode = 'signin', onClose }: AuthModalPr
               </div>
               <div>
                 <h2 className="text-lg font-bold text-white tracking-tight italic uppercase">
-                  {nexusMode === 'direct' ? 'Nexus' : 'Oracle'}<span className="font-extralight text-oracle-muted not-italic"> Access</span>
+                  {nexusMode === 'direct' ? 'Fermion' : 'Oracle'}<span className="font-extralight text-oracle-muted not-italic"> Access</span>
                 </h2>
                 <p className="text-[9px] text-oracle-accent font-black tracking-[0.3em] uppercase opacity-60">
                   {nexusMode === 'direct' ? 'Coordinator Token' : (mode === 'signin' ? 'Welcome Back' : 'Create Account')}

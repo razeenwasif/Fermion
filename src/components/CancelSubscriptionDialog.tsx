@@ -13,14 +13,14 @@ type Stage = 'confirm' | 'submitting' | 'done' | 'error';
 
 const WHAT_YOU_LOSE: Record<'pro' | 'field', string[]> = {
   pro:   [
-    'Nexus-Pro Cloud Relay remote access',
+    'Fermion-Pro Cloud Relay remote access',
     'iOS push notifications & Face ID ticket approvals',
     'Cloud artifact sync beyond 30 MB',
     'Notarized desktop auto-updates',
   ],
   field: [
     'Multi-user RBAC & per-user GPU quotas',
-    'Nexus-Pro Cloud Relay remote access',
+    'Fermion-Pro Cloud Relay remote access',
     'iOS push notifications & Face ID ticket approvals',
     'Cloud artifact sync beyond 30 MB',
   ],

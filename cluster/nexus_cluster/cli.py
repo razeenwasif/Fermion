@@ -474,13 +474,13 @@ def parser() -> argparse.ArgumentParser:
     init_p.add_argument("--port", type=int, default=7421, help="agent port (default: 7421)")
     init_p.add_argument("--no-token", action="store_true", help="skip generating a bearer token")
     init_p.add_argument("--force", action="store_true", help="overwrite existing cluster.toml and token")
-    login_p = sub.add_parser("login", help="pair this coordinator with Nexus-Pro Cloud Relay")
-    login_p.add_argument("--relay", help="Nexus Cloud Relay URL (default: $NEXUS_CLOUD_URL)")
+    login_p = sub.add_parser("login", help="pair this coordinator with Fermion-Pro Cloud Relay")
+    login_p.add_argument("--relay", help="Fermion Cloud Relay URL (default: $NEXUS_CLOUD_URL)")
     login_p.add_argument("--config-dir", default=str(Path.home() / ".nexus"), help="directory for cloud.json (default: ~/.nexus)")
     login_p.add_argument("--name", help="display name for this cluster")
     login_p.add_argument("--poll-interval", type=float, default=2.0, help="seconds between pairing polls")
     login_p.add_argument("--timeout", type=float, default=300.0, help="pairing timeout in seconds")
-    logout_p = sub.add_parser("logout", help="remove Nexus-Pro Cloud Relay pairing credentials")
+    logout_p = sub.add_parser("logout", help="remove Fermion-Pro Cloud Relay pairing credentials")
     logout_p.add_argument("--config-dir", default=str(Path.home() / ".nexus"), help="directory for cloud.json (default: ~/.nexus)")
     return ap
 

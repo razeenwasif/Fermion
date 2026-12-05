@@ -1,4 +1,4 @@
-// Artifacts (docs/PHASE5.md, 5c): versioned files a job logs with nexus_track
+// Artifacts (docs/PHASE5.md, 5c): versioned files a job logs with fermion_track
 // (`wandb.log_artifact`). The coordinator gives each name versions v0, v1, … by
 // content, moves the `latest` alias and your own (e.g. "best"), and publishes:
 //   /artifacts/{name}                 versions, aliases, the runs that made and used it

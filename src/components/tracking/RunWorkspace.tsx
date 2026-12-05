@@ -43,8 +43,8 @@ export function RunWorkspace({ run, live, systemColor, compact = false }: {
         <div className="flex items-center gap-2"><Activity size={14} className="text-[var(--v-dim)]" /><h4 className="text-[13px] font-medium">Charts</h4></div>
         {loading ? <p className="text-[12px] text-[var(--v-dim)] mt-2">Loading…</p> : (
           <div className="text-[12px] text-[var(--v-dim)] mt-2 leading-relaxed">
-            <p>{run.status === 'queued' || run.status === 'starting' ? 'Nothing logged yet.' : 'This run logged no metrics.'} Log them from the job with nexus_track, which every cluster job can import:</p>
-            <pre className="sunk mt-2.5 rounded-[14px] px-3.5 py-3 text-[11px] font-mono text-oracle-muted whitespace-pre leading-relaxed overflow-x-auto">{`import nexus_track as wandb     # wandb's API, free
+            <p>{run.status === 'queued' || run.status === 'starting' ? 'Nothing logged yet.' : 'This run logged no metrics.'} Log them from the job with fermion_track, which every cluster job can import:</p>
+            <pre className="sunk mt-2.5 rounded-[14px] px-3.5 py-3 text-[11px] font-mono text-oracle-muted whitespace-pre leading-relaxed overflow-x-auto">{`import fermion_track as wandb     # wandb's API, free
 wandb.init(config={"lr": 3e-4})
 wandb.log({"train/loss": loss}, step=step)`}</pre>
           </div>

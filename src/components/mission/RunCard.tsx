@@ -27,7 +27,7 @@ export const RunCard = ({ run, canCancel, onRegister }: { run: Run; canCancel: b
   const st = RUN_STATUS[run.status];
   const prog = runProgress(run);
   const c = run.cluster;
-  // The metric the job reports with DUET_METRIC (or nexus_track's first), as a sparkline.
+  // The metric the job reports with DUET_METRIC (or fermion_track's first), as a sparkline.
   const series = (c.metric?.values ?? []).map((v, i) => ({ step: i + 1, v }));
   const last = series.length ? series[series.length - 1].v : null;
 

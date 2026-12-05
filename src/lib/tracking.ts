@@ -1,4 +1,4 @@
-// Tracked metrics of a coordinator job (docs/PHASE5.md, 5a). Jobs log with nexus_track
+// Tracked metrics of a coordinator job (docs/PHASE5.md, 5a). Jobs log with fermion_track
 // (cluster/client); the coordinator keeps every point on atlas and publishes a downsampled
 // copy to /run_metrics/{job}: often while some screen has the run open (watchRun), every
 // few minutes otherwise, and once when the job ends.
@@ -15,7 +15,7 @@ import { apiFetch, coordinatorUrl, getDirectToken, isDirectMode } from './mode';
  *  bucket's mean, with its range, at the bucket's last step. System series (system/*) are in seconds. */
 export interface Series { step: number[]; value: number[]; min?: number[]; max?: number[] }
 
-/** One logged image (nexus_track.Image); its bytes come on request (fetchMedia in lib/jobs.ts). */
+/** One logged image (fermion_track.Image); its bytes come on request (fetchMedia in lib/jobs.ts). */
 export interface MediaItem { step: number; index: number; caption: string | null; width: number; height: number; size: number }
 
 export interface RunMetricsDoc {

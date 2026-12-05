@@ -62,7 +62,7 @@ export const TitleBar = ({ section, page, utilHistory, avgUtil, onOpenPalette, o
       <div className="w-[26px] h-[26px] rounded-[9px] flex items-center justify-center text-white flex-none bg-gradient-to-b from-[#23232e] to-[#121218] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_10px_-4px_rgba(0,0,0,0.8)]">
         <NexusMark size={14} />
       </div>
-      <span className="text-[13px] font-semibold tracking-tight">Nexus</span>
+      <span className="text-[13px] font-semibold tracking-tight">Fermion</span>
       {page && (
         <div className="hidden sm:flex items-center gap-2 text-[12.5px] text-[var(--v-dim)] min-w-0">
           {section && <span className="truncate">{section}</span>}

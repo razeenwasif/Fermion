@@ -59,7 +59,7 @@ export interface SubmitFeedbackInput {
 /** Submit feedback. Throws if signed out. Returns the new doc id. */
 export const submitFeedback = async (input: SubmitFeedbackInput): Promise<string> => {
   if (isDirectMode()) {
-    throw new Error('Feedback requires Nexus Cloud (Nexus-Pro).');
+    throw new Error('Feedback requires Fermion Cloud (Fermion-Pro).');
   }
   const user = auth.currentUser;
   if (!user) throw new Error('Sign in to submit feedback.');

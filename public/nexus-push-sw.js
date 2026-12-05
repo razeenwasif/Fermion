@@ -1,5 +1,5 @@
-// Nexus push (src/lib/push.ts): shows the notifications the coordinator pushes through
-// Firebase Cloud Messaging, and opens Nexus at the run, sweep or Fleet when you click
+// Fermion push (src/lib/push.ts): shows the notifications the coordinator pushes through
+// Firebase Cloud Messaging, and opens Fermion at the run, sweep or Fleet when you click
 // one. Its scope (/nexus-push/) covers no page, so it never touches how the app loads.
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -10,7 +10,7 @@ self.addEventListener('push', (event) => {
   try { payload = event.data ? event.data.json() : {}; } catch (e) { payload = {}; }
   const n = payload.notification || {};
   const d = payload.data || {};
-  const title = n.title || d.title || 'Nexus';
+  const title = n.title || d.title || 'Fermion';
   const link = (payload.fcmOptions && payload.fcmOptions.link) || d.link || '/';
   event.waitUntil(self.registration.showNotification(title, {
     body: n.body || d.body || '',

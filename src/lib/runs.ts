@@ -54,9 +54,9 @@ export interface Run {
     project_name: string;
     queued_at_ms: number;
     trial: Record<string, string> | null;   // a sweep trial's parameter values
-    /** What the job logged with nexus_track (docs/PHASE5.md); null for jobs that don't use it. */
+    /** What the job logged with fermion_track (docs/PHASE5.md); null for jobs that don't use it. */
     tracked: TrackedInfo | null;
-    config: Record<string, unknown>;      // nexus_track config (hyperparameters)
+    config: Record<string, unknown>;      // fermion_track config (hyperparameters)
     summary: Record<string, unknown>;     // each metric's last (or best) value, plus anything set by hand
   };
 }

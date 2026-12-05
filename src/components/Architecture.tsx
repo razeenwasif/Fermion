@@ -77,7 +77,7 @@ export const Architecture = () => {
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-oracle-accent">Engineering · Control Plane</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-extralight text-white tracking-tight leading-[1.1] italic mb-5 max-w-3xl">
-            How NEXUS is <span className="text-oracle-accent font-light not-italic">actually built</span>.
+            How FERMION is <span className="text-oracle-accent font-light not-italic">actually built</span>.
           </h1>
           <p className="text-base text-oracle-muted max-w-2xl leading-relaxed">
             An agent on every machine in the house, one coordinator that queues jobs and places
@@ -101,7 +101,7 @@ export const Architecture = () => {
             the queue in <code className="font-mono text-white/80">~/.duet/jobs.db</code> on atlas, polls
             the agents over the LAN with a shared token, and runs the Firestore bridge.
           </p>
-          <Code>{`Nexus (web · Mac app)       Firestore                    atlas
+          <Code>{`Fermion (web · Mac app)     Firestore                    atlas
 ─────────────────────       ─────────                    ─────
 New job, Sweeps   ── write → /run_requests ──┐            nexus-coordinator
 Outputs           ── write → /output_requests├─ drain ──→   bridge · queue · placement

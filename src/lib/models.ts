@@ -7,7 +7,7 @@
 // /runs.sweep_id pattern and avoids the collection-group index deploy
 // footgun. The schema is in firebase/firestore.rules (/models, /model_versions).
 //
-// A version points at a logged artifact (nexus_track, docs/PHASE5.md 5c):
+// A version points at a logged artifact (fermion_track, docs/PHASE5.md 5c):
 // its files stay on the node that made them, under that artifact version, and
 // download from the Artifacts view. weights_path reads "node:name:vN" for
 // display; weights_url stays null (no Storage bucket).
@@ -186,7 +186,7 @@ export interface RegisterVersionInput {
   /** Name for the new model when model === null. */
   newModelName: string;
   run:          Run;
-  /** The artifact version being registered (nexus_track); null registers the run's metrics only. */
+  /** The artifact version being registered (fermion_track); null registers the run's metrics only. */
   artifact:     ArtifactRef | null;
   notes:        string;
   tags:         string[];

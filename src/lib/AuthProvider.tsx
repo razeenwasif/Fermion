@@ -30,7 +30,7 @@ const isAdminEmail = (email: string | null | undefined): boolean =>
 
 const makeLocalUser = (role: string | null): User => ({
   uid: 'local',
-  email: 'local@nexus',
+  email: 'local@fermion',
   displayName: role === 'admin' ? 'Local Coordinator' : 'Requester',
 } as User);
 

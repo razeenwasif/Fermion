@@ -25,7 +25,7 @@ export const MODEL_GROUPS: { id: ModelGroupId; label: string; note?: string }[] 
   { id: 'code', label: 'Code' },
   { id: 'math', label: 'Math' },
   { id: 'vision', label: 'Vision & documents',
-    note: "Image input needs the model's vision projector, which Nexus doesn't download yet, so these take text only for now." },
+    note: "Image input needs the model's vision projector, which Fermion doesn't download yet, so these take text only for now." },
   { id: 'specialist', label: 'Specialists' },
   { id: 'embedding', label: 'Embeddings', note: 'These make embeddings, not chat replies.' },
 ];
@@ -213,12 +213,12 @@ export async function askCoordinator(req: InferenceRequest, uid: string): Promis
 /** The endpoint is on the home LAN over plain HTTP: reachable from the Mac app, not from the hosted (HTTPS) site. */
 export const canReachEndpoint = () => typeof location !== 'undefined' && location.protocol === 'http:';
 
-/** OpenCode's config for the one endpoint: every model it offers, under a "nexus" provider. */
+/** OpenCode's config for the one endpoint: every model it offers, under a "fermion" provider. */
 export function openCodeConfig(g: GatewayState, endpoint: string): string {
   const models = Object.fromEntries([...(g.cluster_model ? [g.cluster_model] : []), ...g.remote.map((m) => m.id)]
     .map((id) => [id, { name: g.remote.find((m) => m.id === id)?.name ?? id }]));
   return JSON.stringify({
     $schema: 'https://opencode.ai/config.json',
-    provider: { nexus: { npm: '@ai-sdk/openai-compatible', name: 'Nexus', options: { baseURL: endpoint, apiKey: g.key }, models } },
+    provider: { fermion: { npm: '@ai-sdk/openai-compatible', name: 'Fermion', options: { baseURL: endpoint, apiKey: g.key }, models } },
   }, null, 2);
 }

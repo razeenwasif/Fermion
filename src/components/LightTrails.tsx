@@ -1,7 +1,7 @@
 import './LightTrails.css';
 
 // LightTrails — full-viewport diagonal light-streak background, intended
-// as the global canvas for the Nexus shell. Drop it once at the top of
+// as the global canvas for the Fermion shell. Drop it once at the top of
 // App.tsx; it positions itself fixed at z-index -10 so the rest of the
 // React tree paints over it without any layout interaction.
 //

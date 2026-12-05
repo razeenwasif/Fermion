@@ -12,7 +12,7 @@ import { MissionViewSwitch } from './MissionViewSwitch';
 import type { MissionView } from './MissionViewSwitch';
 
 // Mission — time as the primary axis. One lane per pod, one slanted bar
-// per run (the slash of the Nexus mark), a live head on in-flight runs,
+// per run (the slash of the Fermion mark), a live head on in-flight runs,
 // a dashed forecast to their ETA, sweep tags and retry links drawn in
 // place. Selecting a bar opens the run drawer underneath. Narrow screens
 // fall back to the stacked RunCard list.

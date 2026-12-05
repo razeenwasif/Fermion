@@ -26,7 +26,7 @@ def test_capabilities_core_and_injected_pro_plugins(tmp_path):
     core_client = TestClient(core_app)
     caps = core_client.get("/v1/capabilities").json()
     assert caps["edition"] == "core"
-    assert caps["core_repo"] == "Nexus" and caps["pro_repo"] == "Nexus-Pro"
+    assert caps["core_repo"] == "Fermion" and caps["pro_repo"] == "Fermion-Pro"
     assert caps["features"]["cloud_relay"] is False
     assert caps["features"]["team_rbac"] is False
     assert caps["features"]["pro_notifiers"] is False

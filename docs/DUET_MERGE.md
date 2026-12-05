@@ -1,24 +1,24 @@
-# Bringing Duet into Nexus
+# Bringing Duet into Fermion
 
-Duet (`~/Github/Applications/Duet`) is a small, working orchestrator for the
-two-node home cluster: **forge** (RTX 4090, the box Nexus calls `b1`) and
+Duet is a small, working orchestrator for the
+two-node home cluster: **forge** (RTX 4090, the box Fermion calls `b1`) and
 **mini** (Mac mini M6). It was proven on real hardware between 2026-10-20
-and 10-24 (`~/RESEARCH_PLAN.md` §9). This document is how its features move
-into Nexus, and how Nexus is set up the same way.
+and 10-24. This document is how its features move
+into Fermion, and how Fermion is set up the same way.
 
 Decisions (2026-10-24):
 
 | Question | Decision |
 | --- | --- |
-| Backend shape | **Hybrid.** Duet's agent (one per node) and coordinator become Nexus's backend; the coordinator bridges to Firestore so the hosted dashboard, multi-user access and "no inbound ports" keep working. |
-| Duet.app | **Retired into Nexus.** Its screens are rebuilt in Nexus's velvet UI. It keeps working against the coordinator's HTTP API until then. |
+| Backend shape | **Hybrid.** Duet's agent (one per node) and coordinator become Fermion's backend; the coordinator bridges to Firestore so the hosted dashboard, multi-user access and "no inbound ports" keep working. |
+| Duet.app | **Retired into Fermion.** Its screens are rebuilt in Fermion's velvet UI. It keeps working against the coordinator's HTTP API until then. |
 | Scope | All of it: scheduling core, node agents and health, inference serving. |
 | Node colours | Kept from Duet: forge **copper** `#E9A15B` (ink `#F2BB84`), mini **lavender** `#A99AF5` (ink `#C3B8FA`), anything else neutral. |
 
 ## Shape
 
 ```
- Nexus web / Mac app ──Firestore / RTDB / Storage──▶ nexus-coordinator (on mini, always on)
+ Fermion web / Mac app ──Firestore / RTDB / Storage──▶ nexus-coordinator (on mini, always on)
                                                        │  = Duet's duet-server + a Firestore bridge
                                                        │  placement · queue · scheduler · inference
                                                        │  HTTP + bearer token, LAN only
@@ -33,9 +33,9 @@ Decisions (2026-10-24):
   library and llama.cpp tools. They replace `pod_agent.py` and
   `device_agent.py`.
 - **Coordinator** is Duet's `duet-server` plus `bridge.py`, which:
-  - publishes every node to `/pods/{node_id}` (Nexus's schema, plus `accent`,
+  - publishes every node to `/pods/{node_id}` (Fermion's schema, plus `accent`,
     `role`, `hardware`, CPU/RAM, schedulable GPU memory and health checks);
-  - publishes every job to `/runs/{job_id}` (Nexus's run schema, plus
+  - publishes every job to `/runs/{job_id}` (Fermion's run schema, plus
     `queued`, placement reason, progress and the `DUET_METRIC` series);
   - takes new work from `/run_requests` documents shaped
     `{ kind: "job", job: JobSpec, requested_by_uid, status: "pending" }`
@@ -78,7 +78,7 @@ Decisions (2026-10-24):
    *Done 2026-10-24:* the pod_agent / device_agent scripts, their modals and
    the Console's Datasets and Terminal panels are gone; the Sweeps tab is
    rebuilt over coordinator sweeps (trials grouped by `sweep_id`); forge runs
-   the Nexus agent as a logon task (Duet's agent is retired, and `llama serve`
+   the Fermion agent as a logon task (Duet's agent is retired, and `llama serve`
    stands in for the `llama-server.exe` missing from its llama.cpp install); the
    Duet app is in `~/Applications/Archived`; the rules drop the pod_agent
    claims, `/devices`, `/device_commands`, `/datasets` and `/sweeps`, and the

@@ -3,7 +3,7 @@
 //   job      failed (always) or finished (when New job's "Notify me" was on)
 //   sweep    every trial ended
 //   serve    a model serve failed
-//   alert    nexus_track's wandb.alert(title, text)
+//   alert    fermion_track's wandb.alert(title, text)
 //   node     offline for 10 minutes, and back again
 // The bell in the title bar lists them. The Mac app also shows each new one as a
 // macOS notification; browsers get them by push (lib/push.ts) even when closed.

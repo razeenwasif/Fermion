@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
-/* Nexus palette — "velvet". RGB triples for Tailwind alpha syntax (see
+/* Fermion palette — "velvet". RGB triples for Tailwind alpha syntax (see
  * tailwind config). Single theme.
  *
  * A deep charcoal with a faint violet undertone instead of pure black;

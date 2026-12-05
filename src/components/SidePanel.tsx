@@ -49,7 +49,7 @@ export const SidePanel = ({ open, onClose, activeTab, onSelect }: SidePanelProps
                   <NexusMark size={14} />
                 </div>
                 <div className="leading-tight">
-                  <p className="text-sm font-semibold text-white italic tracking-tight">NEXUS</p>
+                  <p className="text-sm font-semibold text-white italic tracking-tight">FERMION</p>
                   <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-oracle-muted opacity-70 mt-0.5">Navigate</p>
                 </div>
               </div>

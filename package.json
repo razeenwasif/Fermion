@@ -1,7 +1,7 @@
 {
-  "name": "nexus",
-  "productName": "Nexus",
-  "description": "Nexus — Distributed Training Console. Real-time monitoring + control plane for ML training clusters.",
+  "name": "fermion",
+  "productName": "Fermion",
+  "description": "Fermion — Distributed Training Console. Real-time monitoring + control plane for ML training clusters.",
   "private": true,
   "version": "0.1.0",
   "type": "module",

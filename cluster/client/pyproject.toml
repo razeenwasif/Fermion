@@ -1,12 +1,12 @@
 [project]
-name = "nexus-track"
+name = "fermion-track"
 version = "0.1.0"
-description = "Experiment tracking for ML training runs and Nexus clusters: drop-in wandb core API, standard library only."
+description = "Experiment tracking for ML training runs and Fermion clusters: drop-in wandb core API, standard library only."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
 dependencies = []
-keywords = ["ml", "experiment-tracking", "wandb", "training", "metrics", "nexus"]
+keywords = ["ml", "experiment-tracking", "wandb", "training", "metrics", "fermion"]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
@@ -16,12 +16,12 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/razeenwasif/Nexus"
-Repository = "https://github.com/razeenwasif/Nexus"
+Homepage = "https://github.com/razeenwasif/Fermion"
+Repository = "https://github.com/razeenwasif/Fermion"
 
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["nexus_track*"]
+include = ["fermion_track*", "nexus_track*"]

@@ -1,4 +1,4 @@
-// NexusMark — brand glyph for the Nexus shell. Two diagonal trail
+// NexusMark — brand glyph for the Fermion shell. Two diagonal trail
 // strokes (echoing the LightTrails canvas) replace the Lucide Zap that
 // appears on the Oracle product chip. Stroke colour follows
 // `currentColor` so it inherits from the parent text class.

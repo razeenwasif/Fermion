@@ -1,12 +1,12 @@
-# Nexus cluster backend
+# Fermion cluster backend
 
-The home cluster's scheduler, grown out of Duet (`~/Github/Applications/Duet`). See
-[`docs/DUET_MERGE.md`](../docs/DUET_MERGE.md) for how it fits into Nexus.
+The home cluster's scheduler, grown out of Duet. See
+[`docs/DUET_MERGE.md`](../docs/DUET_MERGE.md) for how it fits into Fermion.
 
 | Piece | Runs on | Port | Does |
 | --- | --- | --- | --- |
 | `nexus-agent` (`nexus_cluster.agent`) | every node | 7421 | identity, root-free telemetry (nvidia-smi, ioreg, psutil), health checks, the project-snapshot + `uv` job runner, logs, outputs, GGUF models, llama.cpp tools |
-| `nexus-coordinator` (`nexus_cluster.server`) | atlas, the Mac mini (always on) | 7420 | polls the agents, memory-aware placement, the queue, sweeps, inference planning and serving, and — with `--firebase-credentials` — the **Firestore bridge** to the Nexus apps |
+| `nexus-coordinator` (`nexus_cluster.server`) | atlas, the Mac mini (always on) | 7420 | polls the agents, memory-aware placement, the queue, sweeps, inference planning and serving, and — with `--firebase-credentials` — the **Firestore bridge** to the Fermion apps |
 
 Jobs report progress by printing `DUET_PROGRESS 0.42` (or `42%`, `7/12`) and `DUET_METRIC loss=0.731`, and
 write outputs to `$DUET_OUTPUT_DIR`. State lives in `~/.duet` on each machine.
@@ -29,7 +29,7 @@ code. Ctrl-C leaves the job running; `--detach` prints its id and returns. It fi
 `--coordinator`, `$NEXUS_COORDINATOR` or the SSH host `mini`, and the token through `$NEXUS_TOKEN`, `$DUET_TOKEN` or
 `~/.duet/token`.
 
-**Tickets:** `--ask` holds a job until you accept it, in the popup Nexus shows or with `nexus approve <id>`
+**Tickets:** `--ask` holds a job until you accept it, in the popup Fermion shows or with `nexus approve <id>`
 (`nexus tickets` lists them, `nexus decline <id> --reason ...` turns one down, and the waiting command then exits with
 an error). Unanswered tickets expire after 24 hours. `--from <name>` or `$NEXUS_REQUESTER` names who is asking.
 
@@ -53,13 +53,13 @@ node that's off queues until it's back, even after a restart. A job then waits i
 Ctrl-C to leave it queued. **RAM:** `--mem` (**RAM** in the sheet) is reserved like GPU memory. A node keeps 4 GB for itself, and on an Apple GPU
 the GPU's share counts as RAM too. Jobs that don't say are placed as if they need none, so say so for anything large.
 
-## Tracking experiments (nexus_track)
+## Tracking experiments (fermion_track)
 
-Every cluster job can import `nexus_track`, a free stand-in for wandb's core API (standard library only;
+Every cluster job can import `fermion_track` (with `nexus_track` kept as a compatibility alias), a free stand-in for wandb's core API (standard library only;
 the agent puts `client/` on the job's `PYTHONPATH`):
 
 ```python
-import nexus_track as wandb            # or: import nexus_track as nexus
+import fermion_track as wandb          # or: import fermion_track as fermion
 wandb.init(project="lora", config={"lr": 3e-4, "lora_r": 8}, tags=["qwen3"])
 wandb.define_metric("eval/loss", summary="min")
 for step in range(steps):
@@ -69,10 +69,10 @@ wandb.finish()
 
 Artifacts and images work too: `art = wandb.Artifact("lora-adapter", type="model"); art.add_dir("out");
 wandb.log_artifact(art, aliases=["best"])` versions the files on the coordinator (they stay on the node and
-download from Nexus › Models), and `wandb.log({"samples": [wandb.Image(pixels, caption="…")]})` shows in the run.
+download from Fermion › Models), and `wandb.log({"samples": [wandb.Image(pixels, caption="…")]})` shows in the run.
 
-Charts, config and summary show in Nexus (Mission's run workspace, Experiments, Compare, Sweeps). Off the
-cluster the same script writes `./nexus-runs/<id>/track.jsonl`; `pip install -e client` installs it
+Charts, config and summary show in Fermion (Mission's run workspace, Experiments, Compare, Sweeps). Off the
+cluster the same script writes `./fermion-runs/<id>/track.jsonl`; `pip install -e client` installs it
 anywhere. Every point is kept on atlas (`~/.duet/track.db`); Firestore gets a downsampled copy.
 
 ## Develop
@@ -120,7 +120,7 @@ asleep, off or away doesn't answer SSH, so its card stays offline.
 own key (`~/.duet/gateway-key`, shown in Inference). It routes each request by `model`: the model served on the cluster,
 or an OpenRouter model you added in Inference (Nemotron 3 Ultra's free endpoint is there to start). Store your OpenRouter
 key with `scripts/deploy.sh openrouter-key`: it asks for the key without showing it and writes it only to the
-coordinator's `~/.nexus/openrouter-key` (`--remove` deletes it). Nexus counts each OpenRouter model's requests per UTC
+coordinator's `~/.nexus/openrouter-key` (`--remove` deletes it). Fermion counts each OpenRouter model's requests per UTC
 day against the free tier's limit (50 a day, about 1,000 with credit).
 
 **Diffuse's image server (N1):** `deploy.sh diffuse forge` builds `~/nexus-diffuse/.venv` (PyTorch with CUDA,

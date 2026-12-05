@@ -32,7 +32,7 @@ export const useAuth = (): AuthState => {
   return ctx;
 };
 
-// Tier capability map — Nexus Core vs Nexus-Pro / Team capabilities
+// Tier capability map — Fermion Core vs Fermion-Pro / Team capabilities
 export const tierCapabilities = (tier: Tier) => ({
   cloudRelay:     tier !== 'free',
   mobilePush:     tier !== 'free',

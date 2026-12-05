@@ -68,7 +68,7 @@ export const NotificationBell = ({ items, unread, onOpen }: Props) => {
     try {
       const next = was === 'on' ? await disablePush() : await enablePush(user.uid);
       setPush(next);
-      if (next === 'blocked') setPushErr('This browser blocks notifications from Nexus. Allow them in its site settings, then try again.');
+      if (next === 'blocked') setPushErr('This browser blocks notifications from Fermion. Allow them in its site settings, then try again.');
     } catch (e) {
       setPush(was);
       setPushErr(`Couldn't turn on push: ${e instanceof Error ? e.message : String(e)}`);
@@ -148,14 +148,14 @@ export const NotificationBell = ({ items, unread, onOpen }: Props) => {
                 ) : (
                   <span className="flex items-center gap-2">
                     {push === 'on' ? <Bell size={12} /> : <BellOff size={12} />}
-                    <span className="flex-1">{push === 'on' ? 'Push is on for this browser, even with Nexus closed.' : 'Get these on this browser even with Nexus closed.'}</span>
+                    <span className="flex-1">{push === 'on' ? 'Push is on for this browser, even with Fermion closed.' : 'Get these on this browser even with Fermion closed.'}</span>
                     <button className="btn" disabled={push === 'busy' || push === 'blocked'} onClick={togglePush}>
                       {push === 'on' ? 'Turn off' : push === 'busy' ? '…' : 'Turn on'}
                     </button>
                   </span>
                 )}
                 {(pushErr || push === 'blocked') && (
-                  <span className="text-[var(--v-warn)]">{pushErr ?? 'This browser blocks notifications from Nexus. Allow them in its site settings.'}</span>
+                  <span className="text-[var(--v-warn)]">{pushErr ?? 'This browser blocks notifications from Fermion. Allow them in its site settings.'}</span>
                 )}
               </div>
             </motion.div>

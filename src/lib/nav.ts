@@ -19,7 +19,7 @@ export interface NavGroup {
 
 // Two groups — Operations (live state) and Reference (how it's built /
 // why those choices). Reference parallels Oracle's Research + Systems
-// tabs; Operations is Nexus's bread-and-butter.
+// tabs; Operations is Fermion's bread-and-butter.
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Operations',

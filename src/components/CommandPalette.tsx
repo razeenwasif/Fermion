@@ -295,7 +295,7 @@ export const CommandPalette = ({ open, onClose, onAction }: CommandPaletteProps)
               </div>
               <div className="flex items-center gap-1.5">
                 <Command size={10} />
-                <span className="font-mono">Nexus Palette</span>
+                <span className="font-mono">Fermion Palette</span>
               </div>
             </div>
           </motion.div>

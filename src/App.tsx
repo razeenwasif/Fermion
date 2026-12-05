@@ -298,7 +298,7 @@ export default function App() {
                 </motion.div>
               )}
 
-              {/* MODELS — artifacts (nexus_track) and the model registry built on them */}
+              {/* MODELS — artifacts (fermion_track) and the model registry built on them */}
               {activeTab === 'models' && (
                 <motion.div key="models" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex-1 min-h-0 flex flex-col">
                   <ModelsView runs={allRuns} pods={fleet.pods} onOpenRun={(id) => { setMissionRunId(id); setMissionView('runs'); setActiveTab('mission'); }} />

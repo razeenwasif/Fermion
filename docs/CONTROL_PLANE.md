@@ -1,6 +1,6 @@
 # Control plane
 
-How Nexus runs work on the home cluster, and what every Firestore collection
+How Fermion runs work on the home cluster, and what every Firestore collection
 holds. The pod_agent / device_agent design this replaced (2026-05 to 2026-10)
 is in [`archive/CONTROL_PLANE.md`](archive/CONTROL_PLANE.md); the merge that
 replaced it is in [`DUET_MERGE.md`](DUET_MERGE.md).
@@ -8,8 +8,8 @@ replaced it is in [`DUET_MERGE.md`](DUET_MERGE.md).
 ## The pieces
 
 ```
- Nexus (web + Mac app)            Firestore                      atlas (always on)
- ─────────────────────            ─────────                      ────────────────────────────
+ Fermion (web + Mac app)          Firestore                      atlas (always on)
+ ───────────────────────          ─────────                      ────────────────────────────
  Fleet · New job      ── writes ─▶ /run_requests ─────┐           nexus-coordinator
  Mission · Sweeps                  /output_requests ──┼─ drains ─▶  FirestoreBridge  (Admin SDK)
  Inference            ◀─ reads ─── /pods /runs        │              │ scheduler + jobs.db
@@ -25,7 +25,7 @@ replaced it is in [`DUET_MERGE.md`](DUET_MERGE.md).
 - **Agents** (`cluster/nexus_cluster/agent/`, port 7421) run on each node. They
   report hardware and health, run commands in `~/.duet/work/<job>/`, and run
   llama.cpp for inference. macOS nodes run as a LaunchAgent, Windows nodes as
-  the "Nexus agent" scheduled task; both start at login.
+  the "Fermion agent" scheduled task; both start at login.
 - **`nexus`** (`cluster/nexus_cluster/cli.py`) submits jobs from a terminal or an
   agent over the coordinator's HTTP API on port 7420, with the same token. See
   [`cluster/README.md`](../cluster/README.md).
@@ -39,11 +39,12 @@ replaced it is in [`DUET_MERGE.md`](DUET_MERGE.md).
 
 Deploying and adding a machine: [`cluster/README.md`](../cluster/README.md).
 
-## Tracking (nexus_track)
+## Tracking (fermion_track)
 
-Every job can `import nexus_track` (or `import nexus_track as wandb`): the
+Every job can `import fermion_track` (or `import fermion_track as wandb`, with
+`nexus_track` kept as a compatibility alias): the
 agent puts `cluster/client` on its `PYTHONPATH` and points
-`$NEXUS_TRACK_FILE` at the run folder. `init`, `log` (with wandb's step
+`$FERMION_TRACK_FILE` (and `$NEXUS_TRACK_FILE`) at the run folder. `init`, `log` (with wandb's step
 rules), `config`, `summary`, `define_metric`, `save`, `alert` and `finish`
 write JSON lines there; the agent adds `DUET_METRIC` points and a system
 sample every 10 s in `track-agent.jsonl` and serves both from an offset. The
@@ -84,7 +85,7 @@ The app reads only documents with `managed_by: 'nexus-coordinator'`, here and in
 Written at most every 5 s per running job while the app watches it, every
 60 s otherwise. Jobs report progress and a metric
 by printing lines like `DUET_PROGRESS 0.4` (or `42%`, `7/12`) and `DUET_METRIC eval_loss=1.23`.
-A job that logs with nexus_track also gets `config`, `summary` (each metric's
+A job that logs with fermion_track also gets `config`, `summary` (each metric's
 last value, or its best with `define_metric(summary="min")`, plus anything set
 by hand) and `tracked {project, name, group, tags, notes, metric_names,
 artifacts, alerts}`, at most 200 config and summary keys each.
@@ -127,7 +128,7 @@ heartbeats every node every 30 s instead of every 2 minutes.
 While `logs_until` is in the future, the bridge mirrors the last 200 KB of
 the job's log as `text, done, truncated, updated_at` every 2 s.
 
-### `/run_metrics/{job_id}`: tracked metrics (nexus_track)
+### `/run_metrics/{job_id}`: tracked metrics (fermion_track)
 
 `{series: {name: {step, value, min?, max?}}, summary, done, points,
 updated_at}`, downsampled to 20,000 points per run (at most 1,000 per
@@ -144,7 +145,7 @@ The bridge packs them (max 30 MB), writes the chunks and sets `status:
 'ready', chunks, size, files`; the app downloads and deletes them. Anything
 left is removed after an hour.
 
-### `/artifacts/{name}` + `/artifact_files/{name}~v{n}`: artifacts (nexus_track)
+### `/artifacts/{name}` + `/artifact_files/{name}~v{n}`: artifacts (fermion_track)
 
 A job logs an artifact with `wandb.log_artifact(Artifact(name, type))` (or
 `wandb.save(path)`): the client copies the files into the run's
@@ -166,7 +167,7 @@ Model registry versions (`/model_versions`) reference an artifact version
 (`artifact: {name, version, digest, type, node}`) and snapshot the run's
 summary.
 
-### Images (nexus_track.Image)
+### Images (fermion_track.Image)
 
 `wandb.log({"samples": [wandb.Image(pixels, caption=…)]})` writes PNGs into
 the run's `media/` folder; their index (`{key: [{step, index, caption,
@@ -216,7 +217,7 @@ is shown in the Inference tab and redacted from `/runs` and the logs.
 'warn' | 'error', title, body, job_id?, sweep_id?, node?, read, created_at}`, from
 `cluster/nexus_cluster/server/notify.py`: a job failed (always) or finished (when
 its JobSpec has `notify`), every trial of a sweep ended, a serve failed, a
-nexus_track `alert()`, a node offline for 10 minutes and back (not laptops, which
+fermion_track `alert()`, a node offline for 10 minutes and back (not laptops, which
 report `portable`). Each event is sent once, keyed in `bridge.db`; the first run
 marks existing history as sent. The owner reads them (the bell), sets `read`, and
 deletes; the bridge drops them after 30 days.

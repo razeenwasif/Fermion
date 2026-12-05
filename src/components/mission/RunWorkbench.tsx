@@ -108,7 +108,7 @@ const ClusterInspector = ({ run, pod }: { run: Run; pod: Pod | undefined }) => {
         {summary.length ? summary.map(([k, v]) => <Row key={k} k={k} v={show(v)} title={show(v) ?? undefined} />)
           : <p className="px-1 text-[11.5px] text-[var(--v-dim)]">No metrics reported</p>}
       </Section>
-      <Section title="Tracking" summary={t?.project ?? (t ? 'nexus_track' : 'not tracked')} key={`trk-${run.id}`}>
+      <Section title="Tracking" summary={t?.project ?? (t ? 'fermion_track' : 'not tracked')} key={`trk-${run.id}`}>
         <Row k="Project" v={t?.project ?? null} />
         <Row k="Group" v={t?.group ?? run.sweep_id} />
         <Row k="Tags" v={t?.tags.length ? t.tags.join(', ') : null} />

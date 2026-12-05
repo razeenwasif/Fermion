@@ -1,4 +1,4 @@
-// Models: the artifacts jobs logged (nexus_track's log_artifact: versions, aliases, the run that
+// Models: the artifacts jobs logged (fermion_track's log_artifact: versions, aliases, the run that
 // made each one and the runs that used it, files, download) and the model registry built on them
 // (each model version is an artifact version, moved candidate → staging → production).
 
@@ -67,7 +67,7 @@ export function ModelsView({ runs, pods, onOpenRun }: { runs: Run[]; pods: Pod[]
                                  onOpenArtifact={(name) => setPick({ kind: 'artifact', name })} />
           : <div className="panel px-6 py-12 text-center">
               <p className="text-[14px] font-medium">No artifacts or models yet</p>
-              <p className="text-[12.5px] text-[var(--v-dim)] mt-1.5 max-w-[460px] mx-auto leading-relaxed">A job logs one with nexus_track; it is versioned on the coordinator and its files stay on the node:</p>
+              <p className="text-[12.5px] text-[var(--v-dim)] mt-1.5 max-w-[460px] mx-auto leading-relaxed">A job logs one with fermion_track; it is versioned on the coordinator and its files stay on the node:</p>
               <pre className="sunk mt-3 rounded-[14px] px-3.5 py-3 text-[11px] font-mono text-oracle-muted text-left inline-block">{`art = wandb.Artifact("lora-adapter", type="model")
 art.add_dir("out/adapter")
 wandb.log_artifact(art, aliases=["best"])`}</pre>
@@ -139,7 +139,7 @@ function ArtifactDetail({ artifact: a, runs, pods, onOpenRun }: { artifact: Arti
             {isAdmin && <button type="button" className="btn" disabled={busy || !user} onClick={() => user && downloadArtifact(a.name, v.version, user.uid, setDl)}>
               {busy ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
               {dl?.k === 'asking' ? 'Asking…' : dl?.k === 'packing' ? 'Packing…' : dl?.k === 'downloading' ? `${Math.round(dl.frac * 100)}%` : 'Download'}</button>}
-            {isAdmin && <button type="button" className="btn btn-primary" disabled={!run} title={run ? undefined : 'The run that made it is not in Nexus any more'}
+            {isAdmin && <button type="button" className="btn btn-primary" disabled={!run} title={run ? undefined : 'The run that made it is not in Fermion any more'}
                                 onClick={() => setRegistering(true)}><Package size={12} />Register as model</button>}
           </div>
         </div>

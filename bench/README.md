@@ -7,7 +7,7 @@ This suite compares the two Duet nodes:
 | **forge** | RTX 4090 · Ryzen 7 7800X3D · 64 GB | Linux |
 | **mini** | Apple M6 Mac mini | macOS |
 
-It also measures what you gain by running both machines together. Architecture and context live in `~/RESEARCH_PLAN.md`.
+It also measures what you gain by running both machines together.
 
 ## What it measures
 

@@ -1,6 +1,6 @@
 """Experiment tracking on the coordinator (docs/PHASE5.md, 5a).
 
-Jobs log with nexus_track (cluster/client) into a file the agent serves at /v1/runs/{job}/track,
+Jobs log with fermion_track (cluster/client, plus nexus_track alias) into a file the agent serves at /v1/runs/{job}/track,
 alongside the agent's own records (DUET_METRIC points, system samples). `Tracking` pulls those
 records from every node and `TrackStore` keeps all of them in ~/.duet/track.db, so nothing is lost
 to Firestore's quotas: the bridge publishes a downsampled copy (`series`).
@@ -15,7 +15,7 @@ Record kinds (one JSON object per line, `t` = epoch seconds):
   artifact  {name, type, description, metadata, aliases, dir, digest, size, files: [{path, size, sha256}]}
             versioned here: name:v0, v1, … by content digest (the same files keep their version)
   use       {name, alias}               the run used this artifact (lineage)
-  media     {key, step, files: [{path, caption, width, height, size}]}   images (nexus_track.Image)
+  media     {key, step, files: [{path, caption, width, height, size}]}   images (fermion_track.Image)
   alert     {title, text, level}
   finish    {exit_code, steps}
 """

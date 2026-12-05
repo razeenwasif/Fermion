@@ -8,12 +8,19 @@ from nexus_cluster.agent.runner import Runner
 from nexus_cluster.models import NodeMetrics, RunRequest
 
 JOB = """
-import nexus_track as wandb
+import fermion_track as wandb
 wandb.init(project="smoke", config={"lr": 0.1})
 for i in range(3):
     wandb.log({"train/loss": 1.0 / (i + 1)})
 print("DUET_METRIC acc=0.5", flush=True)
 print("DUET_METRIC acc=0.75", flush=True)
+wandb.finish()
+"""
+
+LEGACY_JOB = """
+import nexus_track as wandb
+wandb.init(project="legacy-smoke")
+wandb.log({"loss": 0.42})
 wandb.finish()
 """
 
@@ -59,6 +66,16 @@ def test_job_tracks_through_the_agent(tmp_path):
     assert points == [(0, {"acc": 0.5}), (1, {"acc": 0.75})]
     system = [r for r in agent if r["k"] == "system"]
     assert system and system[0]["data"] == {"gpu": 0.5, "gpu_memory_gb": 2.0, "cpu": 0.25, "ram_gb": 8.0}
+
+
+def test_legacy_nexus_track_alias_works_through_agent(tmp_path):
+    script = tmp_path / "legacy_train.py"
+    script.write_text(LEGACY_JOB)
+    runner = Runner(tmp_path / "work", tmp_path / "models", sample=fake_metrics)
+    run_to_end(runner, "j-track-legacy", f'"{sys.executable}" "{script}"')
+    assert runner.status("j-track-legacy").state == "finished", (runner.runs["j-track-legacy"].log.read_text())
+    job, _ = read_all(runner, "j-track-legacy")
+    assert [r["data"]["loss"] for r in job if r["k"] == "log"] == [0.42]
 
 
 def test_offsets_hand_out_whole_lines_only(tmp_path):

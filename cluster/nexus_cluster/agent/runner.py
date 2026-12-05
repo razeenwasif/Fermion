@@ -7,7 +7,7 @@ Layout under ~/.duet/work:
   runs/<job>/log.txt      combined stdout and stderr
   runs/<job>/outputs/     $DUET_OUTPUT_DIR: what "copy outputs back" pulls to the Mac
   runs/<job>/status.json  written when the run ends, so results survive an agent restart
-  runs/<job>/track.jsonl        what the job logs with nexus_track ($NEXUS_TRACK_FILE)
+  runs/<job>/track.jsonl        what the job logs with fermion_track ($FERMION_TRACK_FILE / $NEXUS_TRACK_FILE)
   runs/<job>/track-agent.jsonl  what the agent adds: DUET_METRIC points and system samples
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ TRACK_CHUNK = 512 * 1024
 SYSTEM_EVERY_S = 10
 CACHE_UNUSED_S = 30 * 86400
 REDATE_GAP_S = 2.1
-# nexus_track, the jobs' tracking client: on every job's PYTHONPATH (it is standard library only).
+# fermion_track (and nexus_track compat alias), the jobs' tracking client: on every job's PYTHONPATH (stdlib only).
 CLIENT_DIR = Path(__file__).resolve().parents[2] / "client"
 
 # Lines a job prints to report progress and a metric:
@@ -291,6 +291,7 @@ class Runner:
             extra += [str(Path.home() / ".local/bin"), "/opt/homebrew/bin", "/usr/local/bin"]
         env["PATH"] = os.pathsep.join([*extra, env.get("PATH", "")])
         env.update(DUET_JOB_ID=run.job_id, DUET_OUTPUT_DIR=str(run.dir / "outputs"),
+                   FERMION_TRACK_FILE=str(run.track),
                    NEXUS_TRACK_FILE=str(run.track),
                    PYTHONUNBUFFERED="1", PYTHONUTF8="1", UV_NO_PROGRESS="1")
         if CLIENT_DIR.is_dir():

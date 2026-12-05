@@ -1,0 +1,114 @@
+# Fermion Open Core CI on Neutrino (Graviton containers).
+#
+# Runs on every push to main, every pull request, and manual dispatch:
+#   * cluster-tests : pytest suite + fermion-track sdist/wheel build & twine check
+#   * frontend      : bun lint, default Vite build, and Zero-Cloud Direct Mode build
+#   * privacy-audit : verifies zero personal paths, emails, private keys, or stale Nexus links
+
+name: Fermion CI
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+jobs:
+  cluster-tests:
+    image: python:3.12-slim
+    resources: { cpus: 2, memory: 2G }
+    timeout-minutes: 15
+    steps:
+      - name: Install system tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git
+
+      - name: Install cluster runtime, fermion-track, and test/build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e './cluster[dev]' -e ./cluster/client build twine
+
+      - name: Run cluster pytest suite
+        run: |
+          cd cluster
+          pytest -q
+
+      - name: Build and verify fermion-track sdist & wheel
+        run: |
+          python -m build --outdir /tmp/fermion-track-dist cluster/client
+          twine check /tmp/fermion-track-dist/*
+          python -m venv /tmp/fermion-track-verify
+          /tmp/fermion-track-verify/bin/pip install --no-deps /tmp/fermion-track-dist/*.whl
+          /tmp/fermion-track-verify/bin/python -c "import fermion_track, nexus_track; assert nexus_track is fermion_track"
+
+  frontend:
+    image: node:22-slim
+    resources: { cpus: 2, memory: 3G }
+    timeout-minutes: 15
+    cache:
+      - key: bun-${{ hashFiles('bun.lock') }}
+        path: node_modules
+        restore-keys: [bun-]
+    steps:
+      - name: Install bun
+        run: npm install -g bun
+
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint frontend
+        run: bun run lint
+
+      - name: Build frontend (default)
+        run: bun run build
+
+      - name: Build frontend (Zero-Cloud Direct Mode)
+        env:
+          VITE_NEXUS_MODE: direct
+        run: bun run build
+
+  privacy-audit:
+    image: python:3.12-slim
+    resources: { cpus: 1, memory: 1G }
+    timeout-minutes: 5
+    steps:
+      - name: Audit repository for personal paths, secrets, and stale links
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          SKIP_DIRS = {".git", "node_modules", ".venv", "dist", "__pycache__", ".pytest_cache"}
+          SKIP_FILES = {pathlib.Path(".neutrino/workflows/ci.yml")}
+          PATTERNS = [
+              ("personal-home-path", re.compile(r"/Users/[A-Za-z0-9._-]+/")),
+              ("personal-tilde-repo", re.compile(r"~/Github/Applications|~/RESEARCH_PLAN")),
+              ("personal-email", re.compile(r"[A-Za-z0-9._%+-]+@(?:gmail|hotmail|icloud|me)\.com", re.I)),
+              ("private-key", re.compile(r"BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY")),
+              ("stale-nexus-repo-url", re.compile(r"github\.com/razeenwasif/Nexus(?:-Pro)?\b", re.I)),
+          ]
+
+          hits = []
+          root = pathlib.Path(".")
+          for path in sorted(root.rglob("*")):
+              if any(part in SKIP_DIRS for part in path.parts) or not path.is_file():
+                  continue
+              rel = path.relative_to(root)
+              if rel in SKIP_FILES:
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              for lineno, line in enumerate(text.splitlines(), 1):
+                  for label, rx in PATTERNS:
+                      if rx.search(line):
+                          hits.append(f"{rel}:{lineno}: [{label}] {line.strip()[:140]}")
+
+          if hits:
+              print("Privacy audit failed:")
+              for h in hits:
+                  print("  " + h)
+              sys.exit(1)
+          print("Privacy audit passed with 0 issues.")
+          PY

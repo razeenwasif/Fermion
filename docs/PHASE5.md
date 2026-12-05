@@ -1,7 +1,7 @@
 # Phase 5: experiment tracking, and the cluster's rough edges
 
 Phase 4 finished the Duet merge (`DUET_MERGE.md`). Phase 5 (scoped
-2026-10-24) makes Nexus a free stand-in for Weights & Biases on the home
+2026-10-24) makes Fermion a free stand-in for Weights & Biases on the home
 cluster, and fixes what the merge left behind:
 
 | Part | What | Why |
@@ -63,25 +63,25 @@ so:
 
 ## 5a · Tracking core
 
-**Client** (`cluster/nexus_track/`, stdlib only, put on every job's
-`PYTHONPATH` by the agent, also `pip install`-able):
+**Client** (`cluster/client/fermion_track/`, stdlib only, put on every job's
+`PYTHONPATH` by the agent, also `pip install`-able; `nexus_track` is kept as a compatibility alias):
 
 ```python
-import nexus_track as nexus            # or: import nexus_track as wandb
-run = nexus.init(project="lora", config={"lr": 3e-4, "lora_r": 8}, tags=["qwen3"], notes="…")
+import fermion_track as fermion          # or: import fermion_track as wandb
+run = fermion.init(project="lora", config={"lr": 3e-4, "lora_r": 8}, tags=["qwen3"], notes="…")
 for step in range(n):
-    nexus.log({"train/loss": loss, "eval/acc": acc}, step=step)
-nexus.summary["best_acc"] = best       # defaults to each metric's last value
-nexus.save("checkpoints/last.pt")      # an artifact (5c)
-nexus.alert("Diverged", f"loss {loss}") # a notification (5d)
-nexus.finish()
+    fermion.log({"train/loss": loss, "eval/acc": acc}, step=step)
+fermion.summary["best_acc"] = best       # defaults to each metric's last value
+fermion.save("checkpoints/last.pt")      # an artifact (5c)
+fermion.alert("Diverged", f"loss {loss}") # a notification (5d)
+fermion.finish()
 ```
 
 - The common wandb calls work unchanged (`init`, `log`, `config`,
   `summary`, `finish`, `define_metric` for the x-axis, `Image` in 5c), so a
   wandb script runs with one import changed.
-- It appends JSON lines to `$NEXUS_TRACK_FILE` (in the run folder). Off
-  the cluster it writes `./nexus-runs/<id>/`, so scripts also run on a
+- It appends JSON lines to `$FERMION_TRACK_FILE` (or `$NEXUS_TRACK_FILE` in the run folder). Off
+  the cluster it writes `./fermion-runs/<id>/`, so scripts also run on a
   laptop; syncing those runs is a later step.
 - `DUET_METRIC name=value` and `DUET_PROGRESS` keep working; a DUET_METRIC
   line becomes a point at the next step.
@@ -116,18 +116,18 @@ across docs past ~800 KB.
 
 ## 5c · Artifacts and models
 
-- `nexus.save()` and `$DUET_OUTPUT_DIR` files become **artifacts**:
+- `fermion.save()` and `$DUET_OUTPUT_DIR` files become **artifacts**:
   name, version, files with sizes and sha256, the run that made them.
   Files stay on the node; download goes through the outputs path.
 - **Register model** from an artifact (replacing `last_checkpoint`), so a
   model version links run → artifact → files.
-- `nexus.Image` / `nexus.log({"samples": [Image(...)]})`: images saved
+- `fermion.Image` / `fermion.log({"samples": [Image(...)]})`: images saved
   on the node, thumbnails fetched on demand.
 
 ## 5d · Reliability and alerts
 
 - **Notifications** in `/notifications`: job finished or failed (when
-  `notify` is set), `nexus.alert`, a node offline for 10 min. Shown in
+  `notify` is set), `fermion.alert`, a node offline for 10 min. Shown in
   the app and as native notifications by the Mac app. Decided 2026-10-25:
   **browser push** (Firebase Cloud Messaging web push, free, no third
   party) for when no app is open. If atlas itself is down nothing can
@@ -160,7 +160,7 @@ across docs past ~800 KB.
   | Qwen 3.6 27B Q4_K_M | 14.99 GB | 3,173 → 3,244 | 45.8 → 45.9 | 51 |
   | DeepSeek-R1 32B IQ4_XS | 16.09 GB | 2,849 → 3,043 | 45.2 → 46.5 | 49 |
 
-  Served through Nexus: Qwen3-8B at 142–144 and Nemotron 3 Nano (32k) at
+  Served through Fermion: Qwen3-8B at 142–144 and Nemotron 3 Nano (32k) at
   223–226, so the server itself costs only a few percent now; the old
   91 tok/s predates dropping `-ngl 999` and the extra slots. The estimate
   was the problem: it divided bandwidth by the whole file, which for a
@@ -186,8 +186,8 @@ across docs past ~800 KB.
 ## N1 · Diffuse's image server (before 5f)
 
 Proton's node-graph image mode, Diffuse, runs its graphs on forge through
-Nexus. The contract is the Diffuse Design doc
-(https://claude.ai/artifact/DuvNm2Xh1dG8bMsRDD7dBa); this is the Nexus side.
+Fermion. The contract is the Diffuse Design doc
+(https://claude.ai/artifact/DuvNm2Xh1dG8bMsRDD7dBa); this is the Fermion side.
 
 - `cluster/nexus_cluster/diffuse/`: the server. `catalogue.json` is the v1
   catalogue exactly as the doc gives it; `graph.py` checks links, types,
@@ -202,7 +202,7 @@ Nexus. The contract is the Diffuse Design doc
   `X-Nexus-Gateway` secret.
 - It runs from its own environment on forge, `~/nexus-diffuse/.venv`
   (`deploy.sh diffuse forge`: torch 2.11 + CUDA 12.8, diffusers 0.42), as a
-  Nexus serve (`server/images.py`, tool `nexus-diffuse`, 14 GB reserved,
+  Fermion serve (`server/images.py`, tool `nexus-diffuse`, 14 GB reserved,
   pinned to the node), its secret passed in its environment, not its
   arguments. Image models live in `~/.duet/models/{checkpoints,loras,vae,upscalers}`;
   Download a model puts a `.safetensors` link in the folder you pick.

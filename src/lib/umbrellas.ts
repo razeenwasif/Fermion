@@ -1,9 +1,9 @@
-// Umbrella registry — parent products that can claim the Nexus shell
+// Umbrella registry — parent products that can claim the Fermion shell
 // as a downstream offering. The shell renders a breadcrumb ("Oracle /
-// NEXUS") when the visitor has access to one of these umbrellas, and
-// stands alone ("NEXUS") when they don't.
+// FERMION") when the visitor has access to one of these umbrellas, and
+// stands alone ("FERMION") when they don't.
 //
-// Today: empty. The standalone Nexus backend doesn't know which
+// Today: empty. The standalone Fermion backend doesn't know which
 // visitors are also Oracle customers (separate auth tenants); when /
 // if we add per-product entitlements via a custom-claims bridge or
 // shared identity provider, register the umbrella here:

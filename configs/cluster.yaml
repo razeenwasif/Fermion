@@ -2,7 +2,7 @@
 # smoke runs of the control plane (dummy_train.py, no GPU). The manifest
 # schema only knows cuda | tpu; with no nvidia-smi the agent reports the
 # pod with an empty SKU and no utilisation, which is fine for smoke tests.
-name: nexus-mac
+name: fermion-mac
 mode: cuda
 
 master:

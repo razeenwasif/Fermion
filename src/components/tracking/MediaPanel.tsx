@@ -1,4 +1,4 @@
-// A run's logged images (nexus_track.Image), one panel per key with a step slider. Their bytes
+// A run's logged images (fermion_track.Image), one panel per key with a step slider. Their bytes
 // stay on the node; each image is fetched the first time it is shown (owner only, like outputs).
 
 import { useEffect, useState } from 'react';

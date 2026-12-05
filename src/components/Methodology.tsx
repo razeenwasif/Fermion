@@ -68,7 +68,7 @@ export const Methodology = () => {
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-oracle-accent">Methodology · Design Notes</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-extralight text-white tracking-tight leading-[1.1] italic mb-5 max-w-3xl">
-            Why NEXUS looks <span className="text-oracle-accent font-light not-italic">like this</span>.
+            Why FERMION looks <span className="text-oracle-accent font-light not-italic">like this</span>.
           </h1>
           <p className="text-base text-oracle-muted max-w-2xl leading-relaxed">
             The Architecture tab covers <em>what</em> the pieces are. This one covers <em>why</em> —
@@ -82,12 +82,12 @@ export const Methodology = () => {
         {/* ─── The coordinator ────────────────────────────────────────── */}
         <Section id="coordinator" title="Why a coordinator replaced pod_agent" eyebrow="2026-10 · the Duet merge" icon={Network}>
           <p>
-            Nexus first ran one <code className="font-mono text-white/80">pod_agent.py</code> per machine,
+            Fermion first ran one <code className="font-mono text-white/80">pod_agent.py</code> per machine,
             each claiming its own requests from Firestore. Meanwhile Duet, a native Mac app, ran the
             same house's machines with a scheduler in the middle. Duet had what pod_agent lacked:
             placement that counts memory, one queue across machines, and inference split over two
-            nodes. Nexus had
-            the interface and the cloud. Merging them meant keeping Duet's coordinator and Nexus's
+            nodes. Fermion had
+            the interface and the cloud. Merging them meant keeping Duet's coordinator and Fermion's
             apps, and joining them with a bridge.
           </p>
           <div className="grid md:grid-cols-2 gap-3 mt-4">
@@ -111,7 +111,7 @@ export const Methodology = () => {
         {/* ─── Slice-by-slice rollout ─────────────────────────────────── */}
         <Section id="slices" title="Slice-by-slice rollout" eyebrow="Process · the pod_agent era" icon={Layers}>
           <p>
-            Nexus first shipped as four slices, each a self-contained increment that left the system
+            Fermion first shipped as four slices, each a self-contained increment that left the system
             useful in its own right. The alternative — design the whole control plane up front,
             implement it, then flip the switch — would have hidden integration issues until the
             last day. The slice cadence let every commit run end-to-end against a real Firestore.
@@ -139,7 +139,7 @@ export const Methodology = () => {
           <p>
             The obvious alternatives were a relational DB with a websocket layer (Postgres +
             something), a job queue (Celery, RQ, Kafka), or a dedicated agent protocol
-            (gRPC + Envoy). All of them required hosting infrastructure that Nexus didn't have.
+            (gRPC + Envoy). All of them required hosting infrastructure that Fermion didn't have.
             Firestore is fully managed, has push-based subscriptions in the SDK, and the security
             rules ARE the API contract. The downsides — write quotas, no joins, no transactions
             across multiple documents — turned out not to bite for this workload.
@@ -196,13 +196,13 @@ export const Methodology = () => {
         {/* ─── Decoupling from Oracle ─────────────────────────────────── */}
         <Section id="decoupling" title="The decoupling story" eyebrow="Repo extraction" icon={GitBranch}>
           <p>
-            Nexus started as a sibling shell inside the Oracle dashboard — same React build, two
+            Fermion started as a sibling shell inside the Oracle dashboard — same React build, two
             Firebase Hosting targets gated by a <code className="font-mono text-white/80">SITE</code>{' '}
             hostname check. That was the right shape for a month: zero infrastructure overhead,
             instant code sharing, and a quick path to two distinct URLs.
           </p>
           <p>
-            What pushed us to extract: the visual redesign. Nexus's monochrome+ice-blue palette
+            What pushed us to extract: the visual redesign. Fermion's monochrome+ice-blue palette
             wanted to live somewhere different than Oracle's violet/cyan/pink rainbow, and the
             shared <code className="font-mono text-white/80">tailwind.config.js</code> was starting to
             grow per-SITE branches. The CSS-variable theme tokens kept it manageable, but the
@@ -230,7 +230,7 @@ export const Methodology = () => {
         {/* ─── Visual identity ────────────────────────────────────────── */}
         <Section id="visual" title="Visual identity decisions" eyebrow="Design" icon={Sparkles}>
           <p>
-            Five concrete decisions made Nexus visually distinct from Oracle without restructuring
+            Five concrete decisions made Fermion visually distinct from Oracle without restructuring
             the underlying React shell.
           </p>
           <div className="grid md:grid-cols-2 gap-3">
@@ -246,7 +246,7 @@ export const Methodology = () => {
               <code className="font-mono text-white/80"> text-oracle-pink</code> classes collapse to a
               neutral zinc, so no per-class refactor was needed.
             </Choice>
-            <Choice title="NexusMark glyph" accent="#94a3b8">
+            <Choice title="Fermion mark glyph" accent="#94a3b8">
               Two diagonal trail strokes echoing the LightTrails canvas. Replaces the Oracle
               Zap+gradient chip in the header, sidebar, and favicon — visual continuity from
               the canvas to the brand mark.
@@ -274,7 +274,7 @@ export const Methodology = () => {
             </li>
             <li>
               <strong className="text-white/90">Skip the favicon</strong> until the brand mark
-              was settled. The Nexus favicon got rewritten three times across the redesign;
+              was settled. The Fermion favicon got rewritten three times across the redesign;
               two of those were wasted work.
             </li>
             <li>
@@ -296,14 +296,14 @@ export const Methodology = () => {
             <Choice title="Per-product entitlements" accent="#a4c4dc">
               Wire the umbrella registry's <code className="font-mono text-white/80">hasAccess</code>{' '}
               callback to a real product-list check (custom claims or a shared identity bridge),
-              so signed-in Oracle customers see the Oracle breadcrumb on Nexus.
+              so signed-in Oracle customers see the Oracle breadcrumb on Fermion.
             </Choice>
             <Choice title="Multi-tenant" accent="#cfd8e6">
-              Today Nexus is single-tenant (one Firestore, one fleet). Per-customer-org isolation
+              Today Fermion is single-tenant (one Firestore, one fleet). Per-customer-org isolation
               is the next architectural lift if a paying customer requires it.
             </Choice>
             <Choice title="Checkpoint promotion API" accent="#94a3b8">
-              Today Nexus → Oracle weight hand-off is a manual <code className="font-mono text-white/80">scp</code>{' '}
+              Today Fermion → Oracle weight hand-off is a manual <code className="font-mono text-white/80">scp</code>{' '}
               + service restart. A "promote this checkpoint" button + shared GCS bucket would
               close the loop.
             </Choice>

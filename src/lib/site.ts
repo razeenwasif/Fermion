@@ -1,6 +1,6 @@
-// Nexus — standalone deployment, single site, single Hosting target.
+// Fermion — standalone deployment, single site, single Hosting target.
 // The shared-codebase era's hostname-based SITE detection has been
-// stripped; everything here is hardcoded to the Nexus shell.
+// stripped; everything here is hardcoded to the Fermion shell.
 //
 // THEME_COLORS lives here so components that need bare hex strings
 // (Recharts stroke props, three.js light + material colours, GlowBar

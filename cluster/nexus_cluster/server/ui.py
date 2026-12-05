@@ -1,4 +1,4 @@
-"""Direct-mode UI endpoints, SSE stream, and static SPA serving for Nexus Core (zero Firebase)."""
+"""Direct-mode UI endpoints, SSE stream, and static SPA serving for Fermion Core (zero Firebase)."""
 from __future__ import annotations
 
 import asyncio
@@ -31,8 +31,8 @@ if TYPE_CHECKING:
     from .revive import Reviver
     from .track import Tracking
 
-CORE_REPO = "Nexus"
-PRO_REPO = "Nexus-Pro"
+CORE_REPO = "Fermion"
+PRO_REPO = "Fermion-Pro"
 RESERVED_PREFIXES = ("v1/", "llm/", "img/", "healthz", "openapi.json", "docs", "redoc")
 INFERENCE_REFRESH_S = 3.0
 KEEPALIVE_S = 15.0

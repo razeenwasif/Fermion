@@ -1,4 +1,4 @@
-"""Plugin discovery and protocol interfaces for Nexus Core -> Nexus-Pro extensions."""
+"""Plugin discovery and protocol interfaces for Fermion Core -> Fermion-Pro extensions."""
 from __future__ import annotations
 
 import importlib.metadata
@@ -28,8 +28,8 @@ PLUGIN_GROUPS = (
     "nexus_cluster.storage",
 )
 
-CORE_REPO = "Nexus"
-PRO_REPO = "Nexus-Pro"
+CORE_REPO = "Fermion"
+PRO_REPO = "Fermion-Pro"
 
 
 @dataclass

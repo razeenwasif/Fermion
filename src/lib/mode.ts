@@ -1,5 +1,5 @@
 // Runtime mode detection + direct coordinator HTTP helpers.
-// In Direct Mode (Nexus Core), the web UI talks directly to nexus-coordinator (:7420)
+// In Direct Mode (Fermion Core), the web UI talks directly to nexus-coordinator (:7420)
 // with zero Firebase config or credentials.
 
 export type NexusMode = 'direct' | 'firebase';

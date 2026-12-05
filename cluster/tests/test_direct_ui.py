@@ -75,8 +75,8 @@ def test_ui_auth_and_session_cookie(tmp_path):
         "authenticated": True,
         "role": "admin",
         "edition": "core",
-        "core_repo": "Nexus",
-        "pro_repo": "Nexus-Pro",
+        "core_repo": "Fermion",
+        "pro_repo": "Fermion-Pro",
     }
     assert open_client.get("/v1/ui/snapshot").status_code == 200
 

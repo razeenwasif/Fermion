@@ -1,7 +1,7 @@
 // Sweeps · the coordinator's sweeps. A sweep is a New job with parameters:
 // the coordinator runs one trial per combination (as /runs sharing a
 // sweep_id), one at a time. This groups them back together: progress, the
-// best trial on any metric the trials report (nexus_track's summary, or the
+// best trial on any metric the trials report (fermion_track's summary, or the
 // job's DUET_METRIC), parallel coordinates and parameter importance, every
 // trial's parameters, and actions on the whole sweep.
 

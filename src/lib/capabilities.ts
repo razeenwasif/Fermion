@@ -26,8 +26,8 @@ export interface Capabilities {
 
 const DEFAULT_DIRECT: Capabilities = {
   edition: 'core',
-  core_repo: 'Nexus',
-  pro_repo: 'Nexus-Pro',
+  core_repo: 'Fermion',
+  pro_repo: 'Fermion-Pro',
   features: {
     direct_ui: true,
     firebase_bridge: false,
@@ -41,8 +41,8 @@ const DEFAULT_DIRECT: Capabilities = {
 
 const DEFAULT_FIREBASE: Capabilities = {
   edition: 'pro',
-  core_repo: 'Nexus',
-  pro_repo: 'Nexus-Pro',
+  core_repo: 'Fermion',
+  pro_repo: 'Fermion-Pro',
   features: {
     direct_ui: false,
     firebase_bridge: true,

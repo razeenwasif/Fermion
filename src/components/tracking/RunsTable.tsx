@@ -181,7 +181,7 @@ export function RunsTable({ runs, pods, onCompare, onOpenRun }: {
         {jobs.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-[14px] font-medium">No cluster runs yet</p>
-            <p className="text-[12.5px] text-[var(--v-dim)] mt-1.5">Runs appear here with their config and results once a job logs with nexus_track (or prints DUET_METRIC).</p>
+            <p className="text-[12.5px] text-[var(--v-dim)] mt-1.5">Runs appear here with their config and results once a job logs with fermion_track (or prints DUET_METRIC).</p>
           </div>
         ) : (
           <table className="w-full text-[12px]">

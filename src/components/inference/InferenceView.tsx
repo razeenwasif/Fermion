@@ -228,7 +228,7 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
                             aria-label={`Remove ${m.name}`} disabled={!!blocked || !!busy} onClick={() => ask(`rm:${m.id}`, { kind: 'remote_remove', model: m.id }, `Removed ${m.name}.`)}><X size={12} /></button></div>
                   <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[var(--v-dim)] min-w-0">
                     <span className="font-mono truncate min-w-0">{m.context ? `${ctxLabel(m.context)} context` : m.id}</span>
-                    <span className="ml-auto font-mono flex-none" title="Requests through Nexus today (UTC). OpenRouter's free models allow 50 a day, or about 1,000 once you've bought some credit.">
+                    <span className="ml-auto font-mono flex-none" title="Requests through Fermion today (UTC). OpenRouter's free models allow 50 a day, or about 1,000 once you've bought some credit.">
                       {m.free && limit ? `${m.today} / ${limit} today` : `${m.today} today`}</span></div>
                 </div>
               ))}
@@ -280,10 +280,10 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
                  aria-label={source === 'hf' ? 'A Hugging Face .gguf URL' : 'An Ollama model name'}
                  placeholder={source === 'hf' ? 'https://huggingface.co/…/resolve/main/model-Q4_K_M.gguf' : 'qwen3:8b'} />
           {source === 'ollama' && (
-            <span className="text-[11px] text-[var(--v-faint)] leading-snug">A name and tag from ollama.com/library. Nexus fetches the model's GGUF and checks it against Ollama's checksum.</span>
+            <span className="text-[11px] text-[var(--v-faint)] leading-snug">A name and tag from ollama.com/library. Fermion fetches the model's GGUF and checks it against Ollama's checksum.</span>
           )}
           {imageRepo && (
-            <span className="text-[11px] text-[var(--v-dim)] leading-snug">A whole diffusers pipeline (such as FLUX.2 klein), for Diffuse's checkpoints. Nexus fetches the folders its model_index.json names. A gated repo needs your token on the node: <span className="font-mono">scripts/deploy.sh hf-token</span>.</span>
+            <span className="text-[11px] text-[var(--v-dim)] leading-snug">A whole diffusers pipeline (such as FLUX.2 klein), for Diffuse's checkpoints. Fermion fetches the folders its model_index.json names. A gated repo needs your token on the node: <span className="font-mono">scripts/deploy.sh hf-token</span>.</span>
           )}
           {imageFile && (
             <div className="grid gap-1">
@@ -483,7 +483,7 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
             </div>
             <button type="button" className="btn w-max" onClick={() => copy('oc', openCodeConfig(gw, gw.endpoint ?? ''))}>
               {copied === 'oc' ? <><Check size={12} />Copied</> : <><Copy size={12} />Copy OpenCode config</>}</button>
-            <span className="text-[11px] text-[var(--v-faint)]">For ~/.config/opencode/opencode.json: a “nexus” provider with every model here. Any OpenAI client works with the address and key.</span>
+            <span className="text-[11px] text-[var(--v-faint)]">For ~/.config/opencode/opencode.json: a “fermion” provider with every model here. Any OpenAI client works with the address and key.</span>
           </div>
         )}
         <div className="mt-auto pt-2 border-t border-white/[0.05] grid gap-1">

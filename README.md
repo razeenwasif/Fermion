@@ -1,13 +1,13 @@
 <div align="center">
 
-# Nexus
+# Fermion
 
 **An open-core distributed training, job scheduling, and local inference control plane for personal and lab ML clusters.**
 
 Turn an NVIDIA desktop, Apple Silicon Macs, and Linux workstations into one unified cluster — with live GPU telemetry, hyperparameter sweeps, zero-dependency experiment tracking, and an OpenAI-compatible local LLM & image gateway.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![nexus-track: MIT](https://img.shields.io/badge/nexus--track-MIT-2ea44f.svg)](cluster/client/LICENSE)
+[![fermion-track: MIT](https://img.shields.io/badge/fermion--track-MIT-2ea44f.svg)](cluster/client/LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-3776ab.svg)](cluster/pyproject.toml)
 [![Frontend: React 19](https://img.shields.io/badge/frontend-React%2019%20%C2%B7%20Vite-61dafb.svg)](package.json)
 [![Mode: Zero-Cloud Direct](https://img.shields.io/badge/mode-Zero--Cloud%20Direct-8b5cf6.svg)](docs/OPEN_CORE.md)
@@ -15,20 +15,20 @@ Turn an NVIDIA desktop, Apple Silicon Macs, and Linux workstations into one unif
 [Features](#features) •
 [Architecture](#architecture) •
 [Quickstart](#quickstart) •
-[Experiment Tracking](#experiment-tracking-nexus-track) •
+[Experiment Tracking](#experiment-tracking-fermion-track) •
 [Hardware Benchmarks](#hardware-benchmarks-bench) •
-[Comparison](#how-nexus-compares) •
+[Comparison](#how-fermion-compares) •
 [Open Core](#open-core--pro)
 
 </div>
 
 ---
 
-## Why Nexus?
+## Why Fermion?
 
 Personal and lab ML setups rarely look like homogeneous cloud racks — you have a CUDA tower under a desk, an Apple Silicon Mac on the shelf, and a laptop in front of you. **Slurm** and **Kubernetes** expect a dedicated cluster ops team, **Ray** leaves you without a zero-setup console or GGUF model serving UI, and **Ollama** only covers single-node text generation.
 
-**Nexus** gives you one lightweight Python coordinator + per-node agent (`nexus-coordinator` & `nexus-agent`) and a fast React console served directly over HTTP + SSE with **zero cloud accounts required**.
+**Fermion** gives you one lightweight Python coordinator + per-node agent (`nexus-coordinator` & `nexus-agent`) and a fast React console served directly over HTTP + SSE with **zero cloud accounts required**.
 
 ---
 
@@ -38,7 +38,7 @@ Personal and lab ML setups rarely look like homogeneous cloud racks — you have
 - **Zero-Cloud Direct Mode** — `nexus-coordinator --ui dist/` serves the full web console directly on `:7420` over HTTP + SSE with `HttpOnly` token sessions and local SQLite persistence (`local_ui.db`). No external DB or auth provider needed.
 - **Mission Control & Sweeps** — Stream live logs, progress bars (`DUET_PROGRESS`), and loss curves (`DUET_METRIC`), run grid hyperparameter sweeps with automatic best-trial ranking, overlay runs in **Compare**, and pull artifacts back locally.
 - **Local LLM & Image Serving** — Built-in `llama.cpp` GGUF library with single-node and **split-node RPC serving** across heterogeneous machines, an OpenAI-compatible `/llm/v1/chat/completions` gateway (with optional OpenRouter fallback), and a Diffusers `/img/v1` image server.
-- **Drop-In `wandb` Replacement (`nexus-track`)** — Pure Python stdlib-only (`>=3.9`), MIT-licensed client (`import nexus_track as wandb`) that streams metrics, artifacts, and media natively inside Nexus runs and writes portable `./nexus-runs/` logs anywhere offline.
+- **Drop-In `wandb` Replacement (`fermion-track`)** — Pure Python stdlib-only (`>=3.9`), MIT-licensed client (`import fermion_track as wandb`, with `nexus_track` compatibility alias) that streams metrics, artifacts, and media natively inside Fermion runs and writes portable `./fermion-runs/` logs anywhere offline.
 - **Agent-Safe Job Tickets** — Issue scoped `request-token` credentials so coding agents and harnesses can request compute via `nexus ask` while humans approve or decline from the console.
 - **Built-In Hardware Benchmark Suite (`bench/`)** — 7-category suite (`duetbench`) spanning PyTorch, `llama.cpp`, Triton/CUDA/Metal, Web, Data Science, CI, and multi-node scheduling.
 - **Clean Python Plugin Seams** — Extend relays, auth/RBAC, notifiers, and storage via standard `nexus_cluster.*` Python `entry_points` surfaced at `GET /v1/capabilities`.
@@ -50,7 +50,7 @@ Personal and lab ML setups rarely look like homogeneous cloud racks — you have
 ```mermaid
 flowchart LR
   UI["Web Console (:7420 SSE) · CLI (nexus) · OpenAI / Img Clients"] -->|"HTTP + Bearer / HttpOnly Cookie"| COORD["nexus-coordinator<br/>Placement · Queue · Gateway (/llm/v1, /img/v1) · SQLite"]
-  TRACK["Training Job (nexus-track / DUET_PROGRESS)"] -->|"Live metrics, artifacts & media"| AGENT
+  TRACK["Training Job (fermion-track / DUET_PROGRESS)"] -->|"Live metrics, artifacts & media"| AGENT
   COORD <-->|"Internal HTTP + Token"| A1["nexus-agent (:7421)<br/>CUDA Node (Linux / Windows)"]
   COORD <-->|"Internal HTTP + Token"| A2["nexus-agent (:7421)<br/>Apple Silicon Node (macOS MPS / MLX)"]
   COORD <-->|"Internal HTTP + Token"| A3["nexus-agent (:7421)<br/>CPU Worker Node"]
@@ -114,12 +114,12 @@ Add the node's `http://<host>:7421` entry to `~/.duet/cluster.toml` on the coord
 
 ---
 
-## Experiment Tracking (`nexus-track`)
+## Experiment Tracking (`fermion-track`)
 
-Zero external dependencies — install standalone (`pip install -e cluster/client`) or use it automatically inside any Nexus job:
+Zero external dependencies — install standalone (`pip install -e cluster/client`) or use it automatically inside any Fermion job (also importable via the `nexus_track` compatibility alias):
 
 ```python
-import nexus_track as wandb
+import fermion_track as wandb
 
 wandb.init(project="lora-ft", config={"lr": 3e-4, "batch_size": 16})
 for step in range(100):
@@ -137,7 +137,7 @@ Supports `init`, `log`, `config`, `summary`, `define_metric`, `Artifact`, `log_a
 
 ## Hardware Benchmarks (`bench/`)
 
-Because real personal clusters mix discrete CUDA GPUs and unified-memory Apple Silicon, **Nexus includes [`bench/`](bench/README.md)** (`duetbench`) to measure *exactly* where each node wins and validate placement rules.
+Because real personal clusters mix discrete CUDA GPUs and unified-memory Apple Silicon, **Fermion includes [`bench/`](bench/README.md)** (`duetbench`) to measure *exactly* where each node wins and validate placement rules.
 
 Measured head-to-head across **112 metrics in 7 categories** on a real two-node setup:
 
@@ -178,15 +178,15 @@ cd bench && uv venv && uv pip install -e .
 
 ---
 
-## How Nexus Compares
+## How Fermion Compares
 
-| Capability | **Nexus** | **Ray** | **Slurm** | **Ollama / vLLM** | **Weights & Biases** |
+| Capability | **Fermion** | **Ray** | **Slurm** | **Ollama / vLLM** | **Weights & Biases** |
 | --- | :---: | :---: | :---: | :---: | :---: |
 | Single-command setup (no Docker/K8s) | Yes | Partial | No | Yes | SaaS / Self-host |
 | Mixed CUDA + Apple Silicon + Windows | Yes | Partial | No | Ollama only | Tracker only |
 | GPU-aware job queue & grid sweeps | Yes | Via Ray Tune | Queue only | No | Sweeps only |
 | Built-in web console & live log/metric SSE | Yes | Dashboard only | No | API / minimal UI | Web UI (no scheduler) |
-| Zero-dep `wandb`-compatible tracker | Yes (`nexus-track`) | External | No | No | `wandb` |
+| Zero-dep `wandb`-compatible tracker | Yes (`fermion-track`) | External | No | No | `wandb` |
 | Local GGUF & split-node RPC + OpenAI API | Yes (`/llm/v1`) | Ray Serve | No | Yes (single node / CUDA) | No |
 | Agent-safe approval tickets (`request-token`) | Yes | No | No | No | No |
 | License | **Apache-2.0 / MIT** | Apache-2.0 | GPL-2.0 | MIT / Apache-2.0 | Proprietary SaaS |
@@ -195,13 +195,13 @@ cd bench && uv venv && uv pip install -e .
 
 ## Open Core & Pro
 
-Nexus follows a clean Open Core split ([`docs/OPEN_CORE.md`](docs/OPEN_CORE.md)):
+Fermion follows a clean Open Core split ([`docs/OPEN_CORE.md`](docs/OPEN_CORE.md)):
 
-| Capability | **`Nexus`** *(Apache-2.0 / MIT)* | **`Nexus-Pro`** *(Proprietary)* |
+| Capability | **`Fermion`** *(Apache-2.0 / MIT)* | **`Fermion-Pro`** *(Proprietary)* |
 | --- | :---: | :---: |
 | `nexus-coordinator`, `nexus-agent`, & `nexus` CLI | Included | — |
 | Self-hosted Web Console (Zero-Cloud Direct Mode) | Included | — |
-| `nexus-track` (`wandb`-compatible stdlib tracker, MIT) | Included | — |
+| `fermion-track` (`wandb`-compatible stdlib tracker, MIT) | Included | — |
 | OpenAI-compatible `/llm/v1` + Diffusers `/img/v1` gateway | Included | — |
 | Heterogeneous Benchmark Suite (`bench/`) | Included | — |
 | Plugin seams (`nexus_cluster.*` `entry_points` + `/v1/capabilities`) | Included | — |
@@ -216,13 +216,13 @@ Nexus follows a clean Open Core split ([`docs/OPEN_CORE.md`](docs/OPEN_CORE.md))
 - [`docs/OPEN_CORE.md`](docs/OPEN_CORE.md) — Direct Mode architecture, capability flags, and repository split
 - [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md) — Scheduling, placement rules, sweeps, and inference gateway
 - [`cluster/README.md`](cluster/README.md) — Deploying the coordinator, adding nodes, and OS service setup
-- [`cluster/client/README.md`](cluster/client/README.md) — `nexus-track` API and offline/cluster usage
+- [`cluster/client/README.md`](cluster/client/README.md) — `fermion-track` API and offline/cluster usage
 - [`bench/README.md`](bench/README.md) — Running single-node and multi-node `duetbench` comparisons
-- [`docs/DUET_MERGE.md`](docs/DUET_MERGE.md) — History of how Duet merged into Nexus
+- [`docs/DUET_MERGE.md`](docs/DUET_MERGE.md) — History of how Duet merged into Fermion
 
 ---
 
 ## License
 
-- **`Nexus`** (coordinator, agents, UI, benchmark suite): [Apache License 2.0](LICENSE)
-- **`nexus-track`** ([`cluster/client/`](cluster/client/)): [MIT License](cluster/client/LICENSE)
+- **`Fermion`** (coordinator, agents, UI, benchmark suite): [Apache License 2.0](LICENSE)
+- **`fermion-track`** ([`cluster/client/`](cluster/client/)): [MIT License](cluster/client/LICENSE)
