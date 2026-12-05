@@ -65,7 +65,7 @@ def create_app(node_id: str, name: str, role: str, accent: str, token: str | Non
     auth = Depends(require_token(token))
     telemetry = Telemetry()
     info = describe(node_id, name, role, accent)
-    health_cache: dict[str, object] = {"at": 0.0, "checks": []}
+    health_cache: dict[str, object] = {"at": float("-inf"), "checks": []}
     library = ModelLibrary(models_dir)
     images = ImageLibrary(library.root)               # Diffuse's checkpoints, loras, vae, upscalers under the same folder
     runner = Runner(work_dir, library.root, token, sample=telemetry.sample)

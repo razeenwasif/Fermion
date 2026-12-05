@@ -12,6 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from nexus_cluster import cli
+from nexus_cluster.agent import app as agent_app_mod
 from nexus_cluster.agent.app import create_app as create_agent
 from nexus_cluster.server.app import create_app as create_server
 from nexus_cluster.server.config import ClusterConfig, NodeConfig
@@ -150,7 +151,13 @@ sys.exit(int(sys.argv[1]) if len(sys.argv) > 1 else 0)
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
+    real_describe = agent_app_mod.describe
+    monkeypatch.setattr(
+        agent_app_mod,
+        "describe",
+        lambda *a, **kw: (info := real_describe(*a, **kw)).model_copy(update={"ram_gb": max(info.ram_gb, 16.0)}),
+    )
     agent_app = create_agent("mac", "mac", "worker", "lavender", TOKEN, work_dir=tmp_path / "agent")
     cfg = ClusterConfig(nodes=[NodeConfig("mac", "http://agent.test", "mac", cpu_first=True)], interconnect="loopback", token=TOKEN)
     server_app = create_server(cfg, data_dir=tmp_path / "server")
