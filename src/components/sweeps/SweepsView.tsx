@@ -6,7 +6,7 @@
 // trial's parameters, and actions on the whole sweep.
 
 import { useMemo, useState } from 'react';
-import { GitCompareArrows, Loader2, Plus, Square, Trash2, Trophy } from 'lucide-react';
+import { FlaskConical, GitCompareArrows, Loader2, Plus, Square, Trash2, Trophy } from 'lucide-react';
 import type { Pod } from '../../lib/fleet';
 import type { Run } from '../../lib/runs';
 import { cancelRun, deleteRun, formatRuntime } from '../../lib/runs';
@@ -15,6 +15,7 @@ import { formatAgo } from '../../lib/format';
 import { RUN_STATUS } from '../mission/runStatus';
 import { fmtValue, useManyRunMetrics } from '../../lib/tracking';
 import { SweepAnalysis } from './SweepAnalysis';
+import { EmptyState } from '../shell/EmptyState';
 
 interface Sweep {
   id: string; name: string; trials: Run[]; params: string[];
@@ -106,41 +107,37 @@ export function SweepsView({ runs, pods, canAct, onNewSweep, onCompare, onOpenRu
 
   if (!s) {
     return (
-      <div className="panel flex-1 grid place-items-center text-center px-6">
-        <div>
-          <p className="text-[14px] font-medium">No sweeps yet</p>
-          <p className="text-[12.5px] text-[var(--v-dim)] mt-1.5 max-w-[440px] leading-relaxed">A sweep is a New job with parameters: give it values like <span className="font-mono">lr = 1e-4, 3e-4</span> and the coordinator runs one trial per combination, each adding <span className="font-mono">--lr …</span> to the command.</p>
-          <button type="button" className="btn btn-primary mt-4" onClick={onNewSweep}><Plus size={13} />New sweep</button>
-        </div>
-      </div>
+      <EmptyState icon={FlaskConical} title="No sweeps yet" message={<>A sweep is a New job with parameters: give it values like <span className="font-mono">lr = 1e-4, 3e-4</span> and the coordinator runs one trial per combination, each adding <span className="font-mono">--lr …</span> to the command.</>}>
+        <button type="button" className="btn btn-primary" onClick={onNewSweep}><Plus size={13} />New sweep</button>
+      </EmptyState>
     );
   }
 
   const total = s.trials.length, live = s.running + s.queued;
   return (
-    <div className="flex-1 min-h-0 grid gap-3.5 lg:grid-cols-[280px_minmax(0,1fr)] overflow-y-auto lg:overflow-hidden no-scrollbar">
-      <aside className="panel flex flex-col min-h-0 p-3">
-        <div className="flex items-center px-1.5 pt-1 pb-2.5"><h2 className="text-[13px] font-medium">Sweeps</h2>
-          <button type="button" className="btn !w-[30px] !h-[30px] !px-0 ml-auto" onClick={onNewSweep} title="New sweep" aria-label="New sweep"><Plus size={14} /></button></div>
+    <div className="flex-1 min-h-0 grid gap-3 lg:grid-cols-[280px_minmax(0,1fr)] overflow-y-auto lg:overflow-hidden no-scrollbar">
+      <aside className="panel flex flex-col min-h-0 p-2">
+        <div className="flex items-center px-2 pt-1.5 pb-2.5"><h2 className="text-[13px] font-semibold">Sweeps</h2>
+          <button type="button" className="btn btn-icon ml-auto" onClick={onNewSweep} title="New sweep" aria-label="New sweep"><Plus size={14} /></button></div>
         <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar grid content-start auto-rows-max gap-1">
           {sweeps.map((x) => (
             <button key={x.id} type="button" onClick={() => { setSelectedId(x.id); setArmed(null); setError(null); }}
-                    className={`text-left rounded-2xl px-3 py-2.5 transition-colors ${x.id === s.id ? 'bg-gradient-to-br from-oracle-accent/[0.13] to-oracle-accent/[0.05]' : 'hover:bg-white/[0.025]'}`}>
-              <div className="flex items-center gap-2"><span className="text-[13px] font-medium truncate flex-1">{x.name}</span>
-                {x.running + x.queued > 0 && <span className="w-1.5 h-1.5 rounded-full bg-oracle-accent animate-pulse" />}</div>
+                    className={`row ${x.id === s.id ? 'on' : ''}`}>
+              <div className="flex items-center gap-2"><span className="text-[12.5px] font-medium truncate flex-1">{x.name}</span>
+                {x.running + x.queued > 0 && <span className="w-1.5 h-1.5 rounded-full bg-oracle-accent animate-nexus-breathe" />}</div>
               <div className="text-[11px] text-[var(--v-dim)] mt-0.5 flex gap-2">
                 <span>{x.done}/{x.trials.length} done{x.failed ? ` · ${x.failed} failed` : ''}</span>
                 <span className="ml-auto">{formatAgo(x.startedMs)}</span></div>
-              <div className="slash-bar !h-1 mt-1.5"><i style={{ width: `${(x.done / x.trials.length) * 100}%` }} /></div>
+              <div className="slash-bar !h-[3px] mt-1.5"><i style={{ width: `${(x.done / x.trials.length) * 100}%` }} /></div>
             </button>
           ))}
         </div>
       </aside>
 
-      <main className="grid content-start auto-rows-max gap-3.5 min-h-0 overflow-y-auto no-scrollbar">
-        <div className="panel px-5 py-4 flex items-start gap-4 flex-wrap">
+      <main className="grid content-start auto-rows-max gap-3 min-h-0 overflow-y-auto no-scrollbar">
+        <div className="panel p-4 flex items-start gap-4 flex-wrap">
           <div className="min-w-0 flex-1">
-            <h1 className="text-[20px] font-medium tracking-tight truncate">{s.name}</h1>
+            <h1 className="text-[20px] font-semibold tracking-[-0.02em] truncate">{s.name}</h1>
             <p className="text-[12px] text-[var(--v-dim)] mt-1">
               {total} trials · {s.params.length ? s.params.join(' × ') : 'no parameters'} · {s.done} done{s.failed ? ` · ${s.failed} failed` : ''}{s.running ? ` · ${s.running} running` : ''}{s.queued ? ` · ${s.queued} waiting` : ''} · started {formatAgo(s.startedMs)}
             </p>
@@ -148,22 +145,22 @@ export function SweepsView({ runs, pods, canAct, onNewSweep, onCompare, onOpenRu
           </div>
           <div className="flex gap-2 flex-wrap">
             <button type="button" className="btn" onClick={() => onCompare(s.id)}><GitCompareArrows size={13} />Compare</button>
-            {live > 0 && <button type="button" className={`btn ${armed === 'stop' ? '!bg-rose-500/30 animate-pulse' : 'btn-danger'}`} disabled={busy !== null} onClick={() => act('stop')}>
+            {live > 0 && <button type="button" className={`btn ${armed === 'stop' ? 'btn-armed' : 'btn-danger'}`} disabled={busy !== null} onClick={() => act('stop')}>
               {busy === 'stop' ? <Loader2 size={12} className="animate-spin" /> : <Square size={12} />}{armed === 'stop' ? `Stop ${live}?` : 'Stop the rest'}</button>}
-            {live === 0 && <button type="button" className={`btn ${armed === 'delete' ? '!bg-rose-500/30 animate-pulse' : 'btn-ghost'}`} disabled={busy !== null} onClick={() => act('delete')}>
+            {live === 0 && <button type="button" className={`btn ${armed === 'delete' ? 'btn-armed' : 'btn-ghost'}`} disabled={busy !== null} onClick={() => act('delete')}>
               {busy === 'delete' ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}{armed === 'delete' ? `Delete ${total}?` : 'Delete'}</button>}
           </div>
           {error && <p className="w-full text-[11.5px] text-[var(--v-err)]">{error}</p>}
         </div>
 
         {best && (
-          <div className="panel px-5 py-4 flex items-center gap-4 flex-wrap" style={{ background: 'linear-gradient(160deg, rgba(143,216,181,.08), rgba(143,216,181,.02))' }}>
-            <Trophy size={18} className="text-[var(--v-ok)]" />
+          <div className="panel p-4 flex items-center gap-4 flex-wrap">
+            <Trophy size={16} className="text-[var(--v-ok)]" />
             <div className="min-w-0">
               <div className="caps">Best so far · {lowerIsBetter ? 'lowest' : 'highest'} {metric}</div>
-              <div className="text-[15px] font-medium mt-0.5 font-mono">{Object.entries(best.cluster.trial ?? {}).map(([k, v]) => `${k}=${v}`).join('  ') || best.spec.name}</div>
+              <div className="text-[13px] font-medium mt-1 font-mono">{Object.entries(best.cluster.trial ?? {}).map(([k, v]) => `${k}=${v}`).join('  ') || best.spec.name}</div>
             </div>
-            <div className="ml-auto text-right"><div className="text-[24px] font-light tracking-tight">{fmtMetric(valueOf(best, metric))}</div>
+            <div className="ml-auto text-right"><div className="text-[20px] font-semibold tracking-[-0.02em] tabular-nums">{fmtMetric(valueOf(best, metric))}</div>
               <button type="button" className="text-[11.5px] text-oracle-accent hover:underline" onClick={() => onOpenRun(best.id)}>Open the run</button></div>
           </div>
         )}
@@ -171,7 +168,7 @@ export function SweepsView({ runs, pods, canAct, onNewSweep, onCompare, onOpenRu
         {metrics.length > 0 && (
           <div className="flex items-center gap-2 px-1 text-[11.5px] text-[var(--v-dim)]">
             Judge trials by
-            <select value={metric ?? ''} onChange={(e) => setPickedMetric(e.target.value)} className="bg-white/[0.03] rounded-full h-[28px] px-2.5 text-oracle-text font-mono outline-none">
+            <select value={metric ?? ''} onChange={(e) => setPickedMetric(e.target.value)} className="field !w-auto !h-7 font-mono">
               {metrics.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
             <span>{lowerIsBetter ? 'lower is better' : 'higher is better'}</span>
@@ -193,12 +190,12 @@ export function SweepsView({ runs, pods, canAct, onNewSweep, onCompare, onOpenRu
               {s.trials.map((t, i) => {
                 const st = RUN_STATUS[t.status], a = acc(t.pod_id), isBest = best?.id === t.id, prog = t.cluster.progress;
                 return (
-                  <tr key={t.id} className={`border-t border-white/[0.04] cursor-pointer hover:bg-white/[0.02] ${isBest ? 'bg-[rgba(143,216,181,.05)]' : ''}`} onClick={() => onOpenRun(t.id)}>
+                  <tr key={t.id} className={`cursor-pointer hover:bg-[var(--v-s2)] ${isBest ? 'bg-[rgba(52,211,153,.07)]' : ''}`} onClick={() => onOpenRun(t.id)}>
                     <td className="px-4 py-2.5 whitespace-nowrap"><span className="inline-flex items-center gap-2"><span className={`w-2 h-2 rounded-full ${st.dot}`} /><span className={st.text}>{i + 1}</span>
                       {(t.status === 'running' || t.status === 'starting') && prog != null && <span className="font-mono text-[10.5px] text-[var(--v-dim)]">{Math.round(prog * 100)}%</span>}</span></td>
                     {s.params.map((p) => <td key={p} className="px-3 py-2.5 font-mono whitespace-nowrap">{t.cluster.trial?.[p] ?? '—'}</td>)}
                     <td className={`px-3 py-2.5 font-mono whitespace-nowrap ${isBest ? 'text-[var(--v-ok)] font-medium' : ''}`}>{fmtMetric(valueOf(t, metric))}</td>
-                    <td className="px-3 py-1.5"><Spark values={curveOf(t)} color={isBest ? '#8fd8b5' : a.ink} /></td>
+                    <td className="px-3 py-1.5"><Spark values={curveOf(t)} color={isBest ? '#34D399' : a.ink} /></td>
                     <td className="px-3 py-2.5 whitespace-nowrap">{t.pod_id === 'queue' ? <span className="text-[var(--v-dim)]">waiting</span> : <span style={{ color: a.ink }}>{t.pod_id}</span>}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-[var(--v-dim)]">{t.status === 'queued' ? '—' : formatRuntime(t)}</td>
                   </tr>

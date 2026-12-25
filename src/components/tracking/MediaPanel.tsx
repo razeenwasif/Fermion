@@ -22,7 +22,7 @@ function Picture({ jobId, mediaKey, item }: { jobId: string; mediaKey: string; i
   const shown = state?.id === id ? state : null;
   return (
     <figure className="min-w-0">
-      <div className="rounded-[14px] bg-black/25 grid place-items-center overflow-hidden" style={{ aspectRatio: item.width && item.height ? `${item.width} / ${item.height}` : '1' }}>
+      <div className="rounded-lg bg-[var(--v-sunk)] grid place-items-center overflow-hidden" style={{ aspectRatio: item.width && item.height ? `${item.width} / ${item.height}` : '1' }}>
         {!isAdmin ? <span className="text-[11px] text-[var(--v-dim)] px-3 text-center">Images are shown to the cluster's owner</span>
           : shown?.url ? <img src={shown.url} alt={item.caption ?? mediaKey} className="w-full h-full object-contain [image-rendering:pixelated]" />
           : shown?.error ? <span className="flex items-center gap-1.5 text-[11px] text-[var(--v-dim)]"><ImageOff size={13} />{shown.error}</span>

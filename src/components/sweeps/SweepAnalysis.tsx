@@ -79,9 +79,9 @@ export function SweepAnalysis({ trials, params, metric, lowerIsBetter }: {
     : a.cats.map((c, i) => [a.cats.length <= 1 ? 0.5 : i / (a.cats.length - 1), c]);
 
   return (
-    <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+    <div className="grid gap-3 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
       <div className="panel px-4 pt-3.5 pb-2 min-w-0">
-        <div className="flex items-baseline gap-2"><h4 className="text-[13px] font-medium">Parallel coordinates</h4>
+        <div className="flex items-baseline gap-2"><h4 className="text-[13px] font-semibold">Parallel coordinates</h4>
           <span className="text-[11.5px] text-[var(--v-dim)]">each trial, from its parameters to {metric}</span></div>
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-1" role="img" aria-label={`Parallel coordinates of ${params.join(', ')} against ${metric}`}>
           {trials.map((t) => {
@@ -92,22 +92,22 @@ export function SweepAnalysis({ trials, params, metric, lowerIsBetter }: {
             const g = t.value !== null && Number.isFinite(t.value) ? goodness(t.value) : 0;
             const done = pts.every(Boolean);
             return <polyline key={t.id} points={pts.filter(Boolean).join(' ')} fill="none" strokeLinejoin="round"
-                             stroke={done ? `rgba(143,216,181,${0.18 + 0.82 * g})` : 'rgba(255,255,255,0.18)'} strokeWidth={done ? 1.4 + 1.4 * g : 1}
+                             stroke={done ? `rgba(52,211,153,${0.18 + 0.82 * g})` : 'rgba(255,255,255,0.18)'} strokeWidth={done ? 1.4 + 1.4 * g : 1}
                              strokeDasharray={done ? undefined : '3 4'} />;
           })}
           {all.map((a, i) => (
             <g key={a.name}>
               <line x1={x(i)} x2={x(i)} y1={top} y2={H - bottom} stroke="rgba(255,255,255,0.16)" />
-              <text x={x(i)} y={14} textAnchor="middle" fontSize="11" fill="#c9c7d4" fontFamily="JetBrains Mono, ui-monospace">{a.name}{a.log ? ' (log)' : ''}</text>
+              <text x={x(i)} y={14} textAnchor="middle" fontSize="11" fill="#D4D4DC" fontFamily="ui-monospace, SF Mono, Menlo, monospace">{a.name}{a.log ? ' (log)' : ''}</text>
               {ticks(a).map(([f, label]) => (
-                <text key={label + f} x={x(i) + 5} y={y(f) + 3.5} fontSize="9.5" fill="#6a6878" fontFamily="JetBrains Mono, ui-monospace">{label}</text>
+                <text key={label + f} x={x(i) + 5} y={y(f) + 3.5} fontSize="9.5" fill="#6E6E77" fontFamily="ui-monospace, SF Mono, Menlo, monospace">{label}</text>
               ))}
             </g>
           ))}
         </svg>
       </div>
       <div className="panel px-4 pt-3.5 pb-3.5 min-w-0">
-        <div className="flex items-baseline gap-2"><h4 className="text-[13px] font-medium">Parameter importance</h4>
+        <div className="flex items-baseline gap-2"><h4 className="text-[13px] font-semibold">Parameter importance</h4>
           <span className="text-[11.5px] text-[var(--v-dim)]">for {metric}</span></div>
         {importance.length === 0 ? <p className="text-[12px] text-[var(--v-dim)] mt-2">Needs three or more finished trials with a result.</p> : (
           <div className="grid gap-2.5 mt-3">
@@ -120,11 +120,11 @@ export function SweepAnalysis({ trials, params, metric, lowerIsBetter }: {
                     <span className="text-[11px] text-[var(--v-dim)]">{p.r === null ? 'which value matters' : helps ? 'higher is better' : 'lower is better'}</span>
                     <span className="ml-auto font-mono text-[11.5px]">{p.score.toFixed(2)}</span>
                   </div>
-                  <div className="slash-bar !h-1.5 mt-1"><i style={{ width: `${p.score * 100}%` }} /></div>
+                  <div className="slash-bar mt-1.5"><i style={{ width: `${p.score * 100}%` }} /></div>
                 </div>
               );
             })}
-            <p className="text-[10.5px] text-[var(--v-faint)] leading-snug mt-1">
+            <p className="text-[11px] text-[var(--v-faint)] leading-snug mt-1">
               |correlation| for numbers (log scale when a parameter spans 100× or more), η for categories. With few trials, treat it as a hint.
             </p>
           </div>

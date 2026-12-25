@@ -1,13 +1,12 @@
 import { isWaiting, type Run } from '../../lib/runs';
 
 // One palette for run status across the timeline, drawer and run cards.
-// Muted on purpose: the ice-blue accent marks "live", everything else is
-// quiet so a failure is the only warm colour on screen.
+// Indigo marks "live" and everything else is quiet, so a failure stands out.
 export const RUN_STATUS: Record<Run['status'], { label: string; dot: string; text: string }> = {
   held:      { label: 'Waiting for you', dot: 'bg-transparent shadow-[inset_0_0_0_1.5px_var(--v-warn)]', text: 'text-[var(--v-warn)]' },
   queued:    { label: 'Queued',    dot: 'bg-transparent shadow-[inset_0_0_0_1.5px_rgb(var(--nexus-muted))]', text: 'text-oracle-muted' },
   starting:  { label: 'Starting',  dot: 'bg-[var(--v-warn)]',      text: 'text-[var(--v-warn)]' },
-  running:   { label: 'Running',   dot: 'bg-oracle-accent shadow-[0_0_0_4px_rgb(var(--nexus-accent)/0.14),0_0_10px_rgb(var(--nexus-accent)/0.6)]', text: 'text-oracle-accent' },
+  running:   { label: 'Running',   dot: 'bg-oracle-accent animate-nexus-breathe', text: 'text-oracle-accent' },
   completed: { label: 'Completed', dot: 'bg-[var(--v-ok)]',        text: 'text-[var(--v-ok)]' },
   failed:    { label: 'Failed',    dot: 'bg-[var(--v-err)]',       text: 'text-[var(--v-err)]' },
   cancelled: { label: 'Cancelled', dot: 'bg-[var(--v-faint)]',     text: 'text-oracle-muted' },

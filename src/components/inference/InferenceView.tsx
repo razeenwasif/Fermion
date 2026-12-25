@@ -5,7 +5,8 @@
 
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Check, Copy, Download, Loader2, Play, Plus, Send, Square, Trash2, X } from 'lucide-react';
+import { Sparkles,Check, Copy, Download, Loader2, Play, Plus, Send, Square, Trash2, X } from 'lucide-react';
+import { EmptyState } from '../shell/EmptyState';
 import type { Pod } from '../../lib/fleet';
 import { useAuth } from '../../lib/auth';
 import { podAccent, NODE_ACCENTS } from '../../lib/nodeAccent';
@@ -30,25 +31,25 @@ function PlanCard({ plan, layers, pods, busy, disabled, why, onServe, serving }:
   const acc = (id: string) => podAccent(pods.find((p) => p.id === id)) ?? NODE_ACCENTS.neutral;
   return (
     <div className={`panel p-4 flex flex-col gap-3 ${plan.fits ? '' : 'opacity-70'}`}
-         style={serving ? { boxShadow: `var(--v-raise), 0 0 0 1.5px ${acc(plan.layers[0]?.node_id).ink}` } : undefined}>
+         style={serving ? { boxShadow: `inset 0 0 0 1.5px ${acc(plan.layers[0]?.node_id).hex}` } : undefined}>
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-[14px] font-medium">{plan.title}</span>
+        <span className="text-[14px] font-semibold">{plan.title}</span>
         <span className="pill">{plan.kind === 'split' ? 'Split across two' : 'One node'}</span>
-        {plan.recommended && <span className="pill" style={{ color: 'var(--v-ok)', background: 'rgba(143,216,181,.09)' }}>Recommended</span>}
-        {!plan.fits && <span className="pill" style={{ color: 'var(--v-err)', background: 'rgba(238,154,154,.08)' }}>Doesn’t fit</span>}
+        {plan.recommended && <span className="pill" style={{ color: 'var(--v-ok)', background: 'rgba(52,211,153,.12)' }}>Recommended</span>}
+        {!plan.fits && <span className="pill" style={{ color: 'var(--v-err)', background: 'rgba(248,113,113,.12)' }}>Doesn’t fit</span>}
         {serving && <span className="pill" style={{ color: 'var(--v-ok)' }}>Serving</span>}
       </div>
       <p className="text-[12px] text-oracle-muted leading-relaxed -mt-1">{plan.rationale}</p>
 
       {/* the model's layers, coloured by the node that holds them */}
       <div>
-        <div className="flex h-3 rounded-full overflow-hidden bg-white/[0.04] shadow-[var(--v-sink)]">
+        <div className="flex gap-0.5 h-2 rounded-[3px] overflow-hidden">
           {plan.layers.map((l) => (
             <div key={l.node_id} title={`${l.node_id}: layers ${l.first}–${l.last}`}
-                 style={{ width: `${((l.last - l.first + 1) / Math.max(1, layers)) * 100}%`, background: `linear-gradient(90deg, ${acc(l.node_id).hex}aa, ${acc(l.node_id).ink})` }} />
+                 style={{ width: `${((l.last - l.first + 1) / Math.max(1, layers)) * 100}%`, background: acc(l.node_id).hex }} />
           ))}
         </div>
-        <div className="flex justify-between mt-1 text-[10.5px] font-mono text-[var(--v-dim)]">
+        <div className="flex justify-between mt-1.5 text-[11px] text-[var(--v-dim)]">
           {plan.layers.map((l) => <span key={l.node_id} style={{ color: acc(l.node_id).ink }}>{l.node_id} · layers {l.first}–{l.last}</span>)}
         </div>
       </div>
@@ -60,7 +61,7 @@ function PlanCard({ plan, layers, pods, busy, disabled, why, onServe, serving }:
             <div key={m.node_id}>
               <div className="flex text-[11.5px] mb-1"><span style={{ color: a.ink }}>{m.node_id}</span>
                 <span className={`ml-auto font-mono ${over ? 'text-[var(--v-err)]' : 'text-oracle-muted'}`}>{gb(m.weights_gb)} weights + {gb(m.kv_cache_gb)} cache / {gb(cap)} GB</span></div>
-              <div className="flex h-1.5 rounded-full overflow-hidden bg-white/[0.05]">
+              <div className="flex h-1 rounded-[2px] overflow-hidden bg-white/[0.07]">
                 <i style={{ width: `${Math.min(100, (m.weights_gb / cap) * 100)}%`, background: a.hex }} />
                 <i style={{ width: `${Math.max(0, Math.min(100 - (m.weights_gb / cap) * 100, (m.kv_cache_gb / cap) * 100))}%`, background: `${a.hex}66` }} />
               </div>
@@ -70,13 +71,13 @@ function PlanCard({ plan, layers, pods, busy, disabled, why, onServe, serving }:
       </div>
 
       <div className="flex items-end gap-5">
-        <div><div className="caps">Speed (estimate)</div><div className="text-[20px] font-light tracking-tight">{plan.tokens_per_second.toFixed(0)}<small className="text-[11px] text-[var(--v-dim)] ml-1">tok/s</small></div></div>
-        <div><div className="caps">First token</div><div className="text-[20px] font-light tracking-tight">{plan.time_to_first_token_s.toFixed(1)}<small className="text-[11px] text-[var(--v-dim)] ml-1">s</small></div></div>
+        <div><div className="caps">Speed (estimate)</div><div className="text-[20px] font-semibold tracking-[-0.02em] tabular-nums mt-0.5">{plan.tokens_per_second.toFixed(0)}<small className="text-[11px] text-[var(--v-dim)] ml-1">tok/s</small></div></div>
+        <div><div className="caps">First token</div><div className="text-[20px] font-semibold tracking-[-0.02em] tabular-nums mt-0.5">{plan.time_to_first_token_s.toFixed(1)}<small className="text-[11px] text-[var(--v-dim)] ml-1">s</small></div></div>
         <div className="ml-auto flex flex-col items-end gap-1">
           <button type="button" className="btn btn-primary" disabled={disabled} onClick={onServe} title={why ?? undefined}>
             {busy ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}Serve
           </button>
-          {why && <span className="text-[10.5px] text-[var(--v-dim)] max-w-[220px] text-right">{why}</span>}
+          {why && <span className="text-[11px] text-[var(--v-dim)] max-w-[220px] text-right">{why}</span>}
         </div>
       </div>
     </div>
@@ -103,9 +104,9 @@ function TryIt({ endpoint, model, apiKey }: { endpoint: string; model: string; a
       <span className="caps">Try it</span>
       <div className="flex gap-2">
         <input className="field" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Say hello" onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
-        <button type="button" className="btn w-9 px-0 flex-none" onClick={send} disabled={busy || !prompt.trim()} aria-label="Send">{busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}</button>
+        <button type="button" className="btn btn-icon !h-[30px]" onClick={send} disabled={busy || !prompt.trim()} aria-label="Send">{busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}</button>
       </div>
-      {reply !== null && <div className="rounded-xl bg-black/25 shadow-[var(--v-sink)] px-3 py-2.5 text-[12.5px] leading-relaxed whitespace-pre-wrap max-h-[220px] overflow-y-auto no-scrollbar">{reply}</div>}
+      {reply !== null && <div className="rounded-lg bg-[var(--v-sunk)] px-3 py-2.5 text-[12.5px] leading-relaxed whitespace-pre-wrap max-h-[220px] overflow-y-auto no-scrollbar">{reply}</div>}
     </div>
   );
 }
@@ -155,14 +156,9 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
   };
   const blocked = !user ? 'Sign in first.' : !isAdmin ? 'Only the cluster owner can serve models.' : null;
 
-  if (loading) return <div className="panel flex-1 grid place-items-center text-sm text-[var(--v-dim)]">Loading…</div>;
+  if (loading) return <EmptyState icon={Loader2} spin title="Loading models" />;
   if (!state) {
-    return (
-      <div className="panel flex-1 grid place-items-center text-center px-6">
-        <div><p className="text-[14px] font-medium">No inference data yet</p>
-          <p className="text-[12.5px] text-[var(--v-dim)] mt-1.5 max-w-[420px]">{error ? `Couldn’t read it: ${error}` : 'The coordinator on atlas publishes the model library and plans here. If this stays empty, check that it is running with the Firestore bridge.'}</p></div>
-      </div>
-    );
+    return <EmptyState icon={Sparkles} title="No inference data yet" message={error ? `Couldn’t read it: ${error}` : 'The coordinator on atlas publishes the model library and plans here. If this stays empty, check that it is running with the Firestore bridge.'} />;
   }
   const gw = state.gateway;
   const imgs = state.images;
@@ -183,10 +179,10 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
   const curl = serving?.endpoint ? `curl ${serving.endpoint}/chat/completions \\\n  -H 'Authorization: Bearer ${serving.api_key || '<key>'}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{"model":"${serving.model}","messages":[{"role":"user","content":"Hello"}]}'` : '';
 
   return (
-    <div className="flex-1 min-h-0 grid gap-3.5 lg:grid-cols-[290px_minmax(0,1fr)_330px] overflow-y-auto lg:overflow-hidden no-scrollbar">
+    <div className="flex-1 min-h-0 grid gap-3 lg:grid-cols-[290px_minmax(0,1fr)_330px] overflow-y-auto lg:overflow-hidden no-scrollbar">
       {/* ── library ── */}
-      <aside className="panel flex flex-col min-h-0 p-3">
-        <div className="flex items-center px-1.5 pt-1 pb-2.5"><h2 className="text-[13px] font-medium">Models</h2><span className="ml-auto text-[11px] text-[var(--v-dim)]">{state.models.length} on the cluster</span></div>
+      <aside className="panel flex flex-col min-h-0 p-2">
+        <div className="flex items-center px-2 pt-1.5 pb-2.5"><h2 className="text-[13px] font-semibold">Models</h2><span className="ml-auto text-[11px] text-[var(--v-dim)]">{state.models.length} on the cluster</span></div>
         <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar grid content-start gap-1">
           {state.models.length === 0 && <p className="px-2 py-4 text-[12px] text-[var(--v-dim)]">No GGUF models on any node yet. Download one below.</p>}
           {MODEL_GROUPS.map((g) => {
@@ -195,17 +191,17 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
             if (!ms.length) return null;
             return (
               <div key={g.id} className="grid gap-1 [&:not(:first-of-type)]:mt-2">
-                <div className="flex items-center px-1.5 pt-1"><span className="caps">{g.label}</span><span className="ml-auto text-[11px] text-[var(--v-faint)] font-mono">{ms.length}</span></div>
-                {g.note && <p className="px-1.5 text-[11px] text-[var(--v-dim)] leading-snug">{g.note}</p>}
+                <div className="flex items-center px-2.5 pt-1"><span className="section-label">{g.label}</span><span className="ml-auto text-[11px] text-[var(--v-faint)] font-mono">{ms.length}</span></div>
+                {g.note && <p className="px-2.5 text-[11px] text-[var(--v-dim)] leading-snug">{g.note}</p>}
                 {ms.map(({ m, tag }) => (
                   <button key={m.id} type="button" onClick={() => setModelId(m.id)} title={m.name}
-                          className={`text-left rounded-2xl px-3 py-2.5 transition-colors ${model?.id === m.id ? 'bg-gradient-to-br from-oracle-accent/[0.13] to-oracle-accent/[0.05]' : 'hover:bg-white/[0.025]'}`}>
-                    <div className="flex items-center gap-2"><span className="text-[13px] font-medium truncate flex-1">{modelLabel(m)}</span>
-                      {tag && <span className="text-[10.5px] px-2 h-[18px] inline-flex items-center rounded-full bg-white/[0.04] text-oracle-muted flex-none">{tag}</span>}
-                      {serving?.model === m.id && <span className="w-1.5 h-1.5 rounded-full bg-[var(--v-ok)] animate-pulse" title="Being served" />}</div>
+                          className={`row ${model?.id === m.id ? 'on' : ''}`}>
+                    <div className="flex items-center gap-2"><span className="text-[12.5px] font-medium truncate flex-1">{modelLabel(m)}</span>
+                      {tag && <span className="text-[11px] px-1.5 h-[18px] inline-flex items-center rounded-[5px] bg-white/[0.06] text-oracle-muted flex-none">{tag}</span>}
+                      {serving?.model === m.id && <span className="w-1.5 h-1.5 rounded-full bg-[var(--v-ok)] animate-nexus-breathe" title="Being served" />}</div>
                     <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[var(--v-dim)]">
                       <span className="font-mono">{m.quantization} · {gb(m.size_gb)} GB · {m.layers} layers</span>
-                      <span className="ml-auto flex gap-1">{m.nodes.map((n) => <span key={n} className="w-2 h-2 rounded-full" style={{ background: acc(n).hex }} title={`on ${n}`} />)}</span>
+                      <span className="ml-auto flex gap-1">{m.nodes.map((n) => <span key={n} className="w-1.5 h-1.5 rounded-full" style={{ background: acc(n).hex }} title={`on ${n}`} />)}</span>
                     </div>
                   </button>
                 ))}
@@ -213,17 +209,17 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
             );
           })}
           {gw && (
-            <div className="mt-3 pt-3 border-t border-white/[0.05] grid gap-1 min-w-0">
-              <div className="flex items-center px-1.5 pb-1"><span className="caps">Through OpenRouter</span>
+            <div className="mt-3 pt-3 grid gap-1 min-w-0">
+              <div className="flex items-center px-2.5 pb-1"><span className="section-label">Through OpenRouter</span>
                 <span className={`ml-auto text-[11px] ${gw.openrouter.connected ? 'text-[var(--v-ok)]' : 'text-[var(--v-warn)]'}`}>
                   {gw.openrouter.connected ? 'connected' : gw.openrouter.has_key ? 'key not accepted' : 'not set up'}</span></div>
               {!gw.openrouter.connected && (
-                <p className="px-2 pb-1 text-[11.5px] text-[var(--v-dim)] leading-relaxed">
+                <p className="px-2.5 pb-1 text-[11.5px] text-[var(--v-dim)] leading-relaxed">
                   {gw.openrouter.error ?? <>Too big for the cluster? Use it through OpenRouter. Store your key on atlas first: run <span className="font-mono text-oracle-muted">scripts/deploy.sh openrouter-key</span> in <span className="font-mono">cluster/</span>.</>}</p>
               )}
               {gw.remote.map((m) => (
-                <div key={m.id} className="group rounded-2xl px-3 py-2 hover:bg-white/[0.025] min-w-0">
-                  <div className="flex items-center gap-2"><span className="text-[13px] font-medium truncate flex-1" title={m.id}>{m.name}</span>
+                <div key={m.id} className="group rounded-lg px-2.5 py-2 hover:bg-[var(--v-s2)] min-w-0">
+                  <div className="flex items-center gap-2"><span className="text-[12.5px] font-medium truncate flex-1" title={m.id}>{m.name}</span>
                     <button type="button" className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-[var(--v-dim)] hover:text-oracle-text disabled:hidden"
                             aria-label={`Remove ${m.name}`} disabled={!!blocked || !!busy} onClick={() => ask(`rm:${m.id}`, { kind: 'remote_remove', model: m.id }, `Removed ${m.name}.`)}><X size={12} /></button></div>
                   <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[var(--v-dim)] min-w-0">
@@ -235,21 +231,21 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
               <div className="flex gap-1.5 px-1 mt-1 min-w-0">
                 <input className="field font-mono text-[11.5px] flex-1 min-w-0" value={remoteId} onChange={(e) => setRemoteId(e.target.value)}
                        placeholder="vendor/model:free" spellCheck={false} aria-label="An OpenRouter model id" />
-                <button type="button" className="btn !h-8 flex-none" disabled={!!blocked || !remoteId.trim().includes('/') || busy === 'radd'}
+                <button type="button" className="btn !h-[30px] flex-none" disabled={!!blocked || !remoteId.trim().includes('/') || busy === 'radd'}
                         onClick={() => ask('radd', { kind: 'remote_add', model: remoteId.trim() }, `Added ${remoteId.trim()}.`).then(() => setRemoteId(''))}>
                   {busy === 'radd' ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}Add</button>
               </div>
             </div>
           )}
           {imgs && Object.keys(imgs.models).length > 0 && (
-            <div className="mt-3 pt-3 border-t border-white/[0.05] grid gap-1 min-w-0">
-              <div className="flex items-center px-1.5 pb-1"><span className="caps">Image models</span>
+            <div className="mt-3 pt-3 grid gap-1 min-w-0">
+              <div className="flex items-center px-2.5 pb-1"><span className="section-label">Image models</span>
                 <span className="ml-auto text-[11px] text-[var(--v-dim)]">for Diffuse</span></div>
               {Object.entries(imgs.models).flatMap(([n, m]) => (
                 [['checkpoints', 'Checkpoint'], ['loras', 'LoRA'], ['vaes', 'VAE'], ['upscalers', 'Upscaler']] as const).flatMap(([k, label]) =>
                 (m[k] ?? []).map((f) => (
-                  <div key={`${n}/${k}/${f.name}`} className="group rounded-2xl px-3 py-2 min-w-0 hover:bg-white/[0.025]">
-                    <div className="flex items-center gap-2"><span className="text-[13px] font-medium truncate flex-1" title={f.name}>{f.name}</span>
+                  <div key={`${n}/${k}/${f.name}`} className="group rounded-lg px-2.5 py-2 min-w-0 hover:bg-[var(--v-s2)]">
+                    <div className="flex items-center gap-2"><span className="text-[12.5px] font-medium truncate flex-1" title={f.name}>{f.name}</span>
                       {(() => {
                         const key = `del:${n}:${k}:${f.name}`;
                         const inUse = !!imgServing && imgServing.node === n && imgServing.status !== 'failed';
@@ -261,19 +257,18 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
                             {busy === key ? <Loader2 size={11} className="animate-spin" /> : <Trash2 size={11} />}{armed === key ? 'Again' : ''}</button>
                         );
                       })()}
-                      <span className="w-2 h-2 rounded-full flex-none" style={{ background: acc(n).hex }} title={`on ${n}`} /></div>
+                      <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ background: acc(n).hex }} title={`on ${n}`} /></div>
                     <div className="text-[11px] text-[var(--v-dim)] font-mono mt-0.5">{label}{f.family ? ` · ${FAMILY_NAMES[f.family] ?? f.family}` : ''} · {gb(f.bytes / 2 ** 30)} GB</div>
                   </div>
                 ))))}
             </div>
           )}
         </div>
-        <div className="border-t border-white/[0.05] mt-2 pt-3 px-1 grid grid-cols-1 gap-2 min-w-0">
+        <div className="rounded-lg bg-[var(--v-s2)] mt-2 p-2.5 grid grid-cols-1 gap-2 min-w-0">
           <span className="caps">Download a model</span>
-          <div className="flex p-0.5 rounded-full bg-[#0e0e13] shadow-[var(--v-sink)]" role="group" aria-label="Download from">
+          <div className="seg !flex" role="group" aria-label="Download from">
             {([['hf', 'Hugging Face'], ['ollama', 'Ollama']] as const).map(([k, label]) => (
-              <button key={k} type="button" aria-pressed={source === k} onClick={() => setSource(k)}
-                      className={`flex-1 h-6 px-2.5 rounded-full text-[11px] font-medium whitespace-nowrap ${source === k ? 'bg-[var(--v-s3)] text-oracle-text' : 'text-[var(--v-dim)]'}`}>{label}</button>
+              <button key={k} type="button" aria-pressed={source === k} onClick={() => setSource(k)} className="flex-1">{label}</button>
             ))}
           </div>
           <input className="field font-mono text-[11.5px] w-full min-w-0" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false}
@@ -291,7 +286,7 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
               <div className="flex flex-wrap gap-1" role="group" aria-label="Image model folder">
                 {([['checkpoints', 'Checkpoint'], ['loras', 'LoRA'], ['vaes', 'VAE'], ['upscalers', 'Upscaler']] as const).map(([k, label]) => (
                   <button key={k} type="button" aria-pressed={into === k} onClick={() => setInto(k)}
-                          className={`h-6 px-2.5 rounded-full text-[11px] font-medium ${into === k ? 'bg-[var(--v-s3)] text-oracle-text' : 'text-[var(--v-dim)] bg-white/[0.025]'}`}>{label}</button>
+                          className={`h-6 px-2 rounded-[6px] text-[11.5px] font-medium ${into === k ? 'bg-[var(--v-hover)] text-oracle-text' : 'text-[var(--v-dim)] bg-white/[0.04]'}`}>{label}</button>
                 ))}
               </div>
             </div>
@@ -299,12 +294,12 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
           <div className="flex flex-wrap gap-1.5 items-center">
             {nodes.map((p) => (
               <button key={p.id} type="button" disabled={p.status === 'offline'} onClick={() => setDlNode(p.id)}
-                      className="h-7 px-2.5 rounded-full text-[11.5px] inline-flex items-center gap-1.5 disabled:opacity-35"
-                      style={target === p.id ? { color: acc(p.id).ink, background: `rgba(${acc(p.id).rgb},.16)` } : { color: acc(p.id).ink, background: 'rgba(255,255,255,.025)' }}>
+                      className="h-7 px-2.5 rounded-[7px] text-[11.5px] inline-flex items-center gap-1.5 disabled:opacity-35"
+                      style={target === p.id ? { color: acc(p.id).ink, background: `rgba(${acc(p.id).rgb},.16)` } : { color: 'rgb(var(--nexus-muted))', background: 'var(--v-s3)' }}>
                 <span className="w-1.5 h-1.5 rounded-full" style={{ background: acc(p.id).hex }} />{p.display_name}
               </button>
             ))}
-            <button type="button" className="btn ml-auto !h-7" disabled={!!blocked || !validDl || !target || busy === 'download'}
+            <button type="button" className="btn btn-accent ml-auto" disabled={!!blocked || !validDl || !target || busy === 'download'}
                     onClick={() => target && ask('download', { kind: 'download', node: target, url: dlUrl, ...(imageFile ? { into } : imageRepo ? { into: 'checkpoints' } : {}) },
                                                  `Downloading ${source === 'ollama' ? want : 'it'} to ${target}${imageFile ? ` (${into})` : imageRepo ? ' (checkpoints)' : ''}.`).then(() => setUrl(''))}>
               {busy === 'download' ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}Get
@@ -316,7 +311,7 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
               <div className="flex gap-2 min-w-0"><span className="flex-none" style={{ color: acc(d.node).ink }}>{d.node}</span>
                 <span className="truncate min-w-0 text-oracle-muted" title={d.file}>{d.file}</span>
                 <span className={`ml-auto font-mono flex-none ${d.state === 'failed' ? 'text-[var(--v-err)]' : 'text-[var(--v-dim)]'}`}>{d.state === 'failed' ? 'failed' : d.state === 'done' ? 'done' : `${gb(d.done_gb)}${d.total_gb ? ` / ${gb(d.total_gb)}` : ''} GB`}</span></div>
-              {d.state === 'downloading' && <div className="slash-bar h-1 mt-1"><i style={{ width: `${d.total_gb ? (d.done_gb / d.total_gb) * 100 : 30}%` }} /></div>}
+              {d.state === 'downloading' && <div className="slash-bar mt-1"><i style={{ width: `${d.total_gb ? (d.done_gb / d.total_gb) * 100 : 30}%` }} /></div>}
               {d.error && <div className="text-[var(--v-err)] truncate" title={d.error}>{d.error}</div>}
             </div>
           ))}
@@ -325,13 +320,13 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
       </aside>
 
       {/* ── plans ── */}
-      <main className="grid content-start auto-rows-max gap-3.5 min-h-0 overflow-y-auto no-scrollbar">
+      <main className="grid content-start auto-rows-max gap-3 min-h-0 overflow-y-auto no-scrollbar">
         {model ? (
           <>
-            <div className="panel px-5 py-4 flex items-center gap-4 flex-wrap flex-none">
+            <div className="panel p-4 flex items-center gap-4 flex-wrap flex-none">
               <div className="min-w-0">
-                <h1 className="text-[20px] font-medium tracking-tight truncate" title={model.name}>{modelLabel(model)}</h1>
-                <p className="text-[12px] text-[var(--v-dim)] font-mono mt-0.5">{model.architecture} · {model.quantization} · {gb(model.size_gb)} GB · {model.layers} layers · up to {ctxLabel(model.context_length)} context</p>
+                <h1 className="text-[20px] font-semibold tracking-[-0.02em] truncate" title={model.name}>{modelLabel(model)}</h1>
+                <p className="text-[12px] text-[var(--v-dim)] mt-1">{model.architecture} · {model.quantization} · {gb(model.size_gb)} GB · {model.layers} layers · up to {ctxLabel(model.context_length)} context</p>
                 <div className="flex flex-wrap items-center gap-1.5 mt-2">
                   {model.nodes.map((n) => {
                     const key = `del:${n}:${model.file}`;
@@ -340,7 +335,7 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
                       <button key={n} type="button" disabled={!!blocked || !!busy || inUse}
                               title={inUse ? 'Stop serving it first' : `Delete ${model.file} from ${n}`}
                               onClick={() => arm(key, () => ask(key, { kind: 'delete', node: n, file: model.file }, `Deleted ${modelLabel(model)} from ${n}.`))}
-                              className={`h-6 px-2 rounded-full text-[11px] inline-flex items-center gap-1 disabled:opacity-35 ${armed === key ? 'bg-[var(--v-err)]/15 text-[var(--v-err)]' : 'text-[var(--v-dim)] hover:text-oracle-text bg-white/[0.025]'}`}>
+                              className={`h-6 px-2 rounded-[7px] text-[11px] inline-flex items-center gap-1 disabled:opacity-35 ${armed === key ? 'bg-[var(--v-err)]/15 text-[var(--v-err)]' : 'text-[var(--v-dim)] hover:text-oracle-text bg-[var(--v-s3)]'}`}>
                         {busy === key ? <Loader2 size={11} className="animate-spin" /> : <Trash2 size={11} />}
                         {armed === key ? `Click again to delete from ${n}` : `Delete from ${n}`}</button>
                     );
@@ -349,10 +344,9 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
               </div>
               <div className="ml-auto flex items-center gap-2">
                 <span className="caps">Context</span>
-                <div className="flex p-1 rounded-full bg-[#0e0e13] shadow-[var(--v-sink)]">
+                <div className="seg" role="group" aria-label="Context length">
                   {contexts.map((c) => (
-                    <button key={c} type="button" onClick={() => setCtx(c)}
-                            className={`h-7 px-3 rounded-full text-[11.5px] font-medium ${shownCtx === c ? 'bg-[var(--v-s3)] text-oracle-text' : 'text-[var(--v-dim)]'}`}>{ctxLabel(c)}</button>
+                    <button key={c} type="button" aria-pressed={shownCtx === c} onClick={() => setCtx(c)}>{ctxLabel(c)}</button>
                   ))}
                 </div>
               </div>
@@ -367,21 +361,21 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
             })}
           </>
         ) : (
-          <div className="panel flex-1 grid place-items-center text-[12.5px] text-[var(--v-dim)]">Pick a model, or download one.</div>
+          <EmptyState icon={Sparkles} title="Pick a model" message="Choose one from the library to see how the cluster could serve it, or download one." />
         )}
       </main>
 
       {/* ── serving ── */}
-      <aside className="panel flex flex-col min-h-0 p-4 gap-3.5 overflow-y-auto no-scrollbar">
-        <div className="flex items-center"><h2 className="text-[13px] font-medium">Serving</h2>
+      <aside className="panel flex flex-col min-h-0 p-4 gap-3 overflow-y-auto no-scrollbar">
+        <div className="flex items-center"><h2 className="text-[13px] font-semibold">Serving</h2>
           {serving && <span className="pill ml-auto" style={{ color: STATUS[serving.status][1] }}>
-            <span className={`w-1.5 h-1.5 rounded-full ${serving.status === 'ready' ? '' : serving.status === 'failed' ? '' : 'animate-pulse'}`} style={{ background: STATUS[serving.status][1] }} />{STATUS[serving.status][0]}</span>}</div>
+            <span className={`w-1.5 h-1.5 rounded-full ${serving.status === 'ready' ? '' : serving.status === 'failed' ? '' : 'animate-nexus-breathe'}`} style={{ background: STATUS[serving.status][1] }} />{STATUS[serving.status][0]}</span>}</div>
         {!serving ? (
           <p className="text-[12.5px] text-[var(--v-dim)] leading-relaxed">Nothing is being served. Pick a plan and press Serve. The model gets an OpenAI-compatible endpoint on your network.</p>
         ) : (
           <>
             <div>
-              <div className="text-[15px] font-medium">{(() => { const sm = state.models.find((m) => m.id === serving.model); return sm ? modelLabel(sm) : serving.model; })()}</div>
+              <div className="text-[14px] font-semibold">{(() => { const sm = state.models.find((m) => m.id === serving.model); return sm ? modelLabel(sm) : serving.model; })()}</div>
               <div className="text-[12px] text-[var(--v-dim)] mt-0.5">{servingPlan?.title ?? serving.plan_id} · {ctxLabel(serving.context)} context</div>
               <p className="text-[12px] text-oracle-muted mt-2 leading-relaxed">{serving.detail}</p>
               {servingPlan && <div className="flex gap-1 mt-2">{servingPlan.layers.map((l) => <span key={l.node_id} className="pill" style={{ color: acc(l.node_id).ink }}><span className="w-1.5 h-1.5 rounded-full" style={{ background: acc(l.node_id).hex }} />{l.node_id}</span>)}</div>}
@@ -389,13 +383,13 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
             {serving.endpoint && (
               <div className="grid grid-cols-1 gap-1.5 min-w-0">
                 <span className="caps">Endpoint (on your network)</span>
-                <div className="flex items-center gap-2 min-w-0 rounded-xl bg-black/25 shadow-[var(--v-sink)] pl-3 pr-1.5 py-1.5">
+                <div className="flex items-center gap-2 min-w-0 rounded-lg bg-[var(--v-sunk)] pl-3 pr-1.5 py-1.5">
                   <span className="font-mono text-[12px] truncate flex-1 min-w-0" title={serving.endpoint}>{serving.endpoint}</span>
                   <button type="button" className="btn btn-ghost !h-7 !px-2 flex-none text-[11.5px]" onClick={() => copy('ep', serving.endpoint)} aria-label="Copy endpoint">
                     {copied === 'ep' ? <><Check size={12} />Copied</> : <><Copy size={12} />Copy</>}</button>
                 </div>
                 {serving.endpoint_tailscale && (
-                  <div className="flex items-center gap-2 min-w-0 rounded-xl bg-black/25 shadow-[var(--v-sink)] pl-3 pr-1.5 py-1.5" title="The same endpoint over Tailscale, for when you're away from home">
+                  <div className="flex items-center gap-2 min-w-0 rounded-lg bg-[var(--v-sunk)] pl-3 pr-1.5 py-1.5" title="The same endpoint over Tailscale, for when you're away from home">
                     <span className="caps flex-none">Tailscale</span>
                     <span className="font-mono text-[12px] truncate flex-1 min-w-0">{serving.endpoint_tailscale}</span>
                     <button type="button" className="btn btn-ghost !h-7 !px-2 flex-none text-[11.5px]" onClick={() => copy('ts', serving.endpoint_tailscale ?? '')} aria-label="Copy Tailscale endpoint">
@@ -403,7 +397,7 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
                   </div>
                 )}
                 {serving.api_key && (
-                  <div className="flex items-center gap-2 min-w-0 rounded-xl bg-black/25 shadow-[var(--v-sink)] pl-3 pr-1.5 py-1.5">
+                  <div className="flex items-center gap-2 min-w-0 rounded-lg bg-[var(--v-sunk)] pl-3 pr-1.5 py-1.5">
                     <span className="caps flex-none">Key</span>
                     <span className="font-mono text-[12px] truncate flex-1 min-w-0 text-oracle-muted">{serving.api_key.slice(0, 4)}{'•'.repeat(12)}</span>
                     <button type="button" className="btn btn-ghost !h-7 !px-2 flex-none text-[11.5px]" onClick={() => copy('key', serving.api_key)} aria-label="Copy API key">
@@ -411,7 +405,7 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
                   </div>
                 )}
                 <div className="relative min-w-0">
-                  <pre className="font-mono text-[10.5px] leading-relaxed rounded-xl bg-black/25 shadow-[var(--v-sink)] pl-3 pr-10 py-2.5 text-oracle-muted whitespace-pre-wrap break-all">{curl}</pre>
+                  <pre className="font-mono text-[10.5px] leading-relaxed rounded-lg bg-[var(--v-sunk)] pl-3 pr-10 py-2.5 text-oracle-muted whitespace-pre-wrap break-all">{curl}</pre>
                   <button type="button" className="btn btn-ghost !h-6 !px-2 absolute right-1.5 top-1.5" onClick={() => copy('curl', curl)} aria-label="Copy curl">{copied === 'curl' ? <Check size={11} /> : <Copy size={11} />}</button>
                 </div>
                 <span className="text-[11px] text-[var(--v-faint)]">Any OpenAI client works with this base URL, model “{serving.model}” and the key above. The key is new each time you serve.</span>
@@ -420,17 +414,17 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
             {serving.status === 'ready' && serving.endpoint && (canReachEndpoint()
               ? <TryIt endpoint={serving.endpoint} model={serving.model} apiKey={serving.api_key} />
               : <p className="text-[11.5px] text-[var(--v-dim)]">To chat with it here, use the Mac app: this site is HTTPS and the endpoint is plain HTTP on your network.</p>)}
-            <button type="button" className="btn btn-danger w-max" disabled={!!blocked || busy === 'stop'} onClick={() => ask('stop', { kind: 'stop' }, 'Stopped.')}>
+            <button type="button" className="btn btn-danger w-max flex-none" disabled={!!blocked || busy === 'stop'} onClick={() => ask('stop', { kind: 'stop' }, 'Stopped.')}>
               {busy === 'stop' ? <Loader2 size={12} className="animate-spin" /> : <Square size={12} />}Stop serving
             </button>
           </>
         )}
         {message && <p className={`text-[12px] ${message.ok ? 'text-[var(--v-ok)]' : 'text-[var(--v-err)]'}`}>{message.text}</p>}
         {imgs && (imgs.nodes.length > 0 || imgServing) && (
-          <div className="grid grid-cols-1 gap-1.5 min-w-0 pt-3 border-t border-white/[0.05]">
-            <div className="flex items-center"><h2 className="text-[13px] font-medium">Images</h2>
+          <div className="grid grid-cols-1 gap-1.5 min-w-0 pt-3">
+            <div className="flex items-center"><h2 className="text-[13px] font-semibold">Images</h2>
               {imgServing && <span className="pill ml-auto" style={{ color: STATUS[imgServing.status][1] }}>
-                <span className={`w-1.5 h-1.5 rounded-full ${imgServing.status === 'queued' || imgServing.status === 'loading' ? 'animate-pulse' : ''}`}
+                <span className={`w-1.5 h-1.5 rounded-full ${imgServing.status === 'queued' || imgServing.status === 'loading' ? 'animate-nexus-breathe' : ''}`}
                       style={{ background: STATUS[imgServing.status][1] }} />{STATUS[imgServing.status][0]}</span>}</div>
             <p className="text-[11.5px] text-[var(--v-dim)] leading-relaxed">
               {imgServing && imgServing.status !== 'failed' ? imgServing.detail
@@ -445,17 +439,17 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
                       : <span className="text-[var(--v-warn)]">nothing yet: run <span className="font-mono">scripts/deploy.sh ideogram-key</span>, or serve a model, or write prompts as JSON</span>}.
                   </span>
                 )}
-                <button type="button" className="btn btn-danger w-max" disabled={!!blocked || busy === 'istop'} onClick={() => ask('istop', { kind: 'images_stop' }, 'Stopped serving images.')}>
+                <button type="button" className="btn btn-danger w-max flex-none" disabled={!!blocked || busy === 'istop'} onClick={() => ask('istop', { kind: 'images_stop' }, 'Stopped serving images.')}>
                   {busy === 'istop' ? <Loader2 size={12} className="animate-spin" /> : <Square size={12} />}Stop images</button>
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-1.5">
                 {imgs.nodes.map((n) => (
-                  <button key={n} type="button" onClick={() => setImgNode(n)} className="h-7 px-2.5 rounded-full text-[11.5px] inline-flex items-center gap-1.5"
+                  <button key={n} type="button" onClick={() => setImgNode(n)} className="h-7 px-2.5 rounded-[7px] text-[11.5px] inline-flex items-center gap-1.5"
                           style={imgTarget === n ? { color: acc(n).ink, background: `rgba(${acc(n).rgb},.16)` } : { color: acc(n).ink, background: 'rgba(255,255,255,.025)' }}>
                     <span className="w-1.5 h-1.5 rounded-full" style={{ background: acc(n).hex }} />{n}</button>
                 ))}
-                <button type="button" className="btn ml-auto !h-7" disabled={!!blocked || !imgTarget || busy === 'iserve'}
+                <button type="button" className="btn btn-accent ml-auto" disabled={!!blocked || !imgTarget || busy === 'iserve'}
                         onClick={() => imgTarget && ask('iserve', { kind: 'images_serve', node: imgTarget }, `Starting the image server on ${imgTarget}.`)}>
                   {busy === 'iserve' ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />}Serve images</button>
               </div>
@@ -463,19 +457,19 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
           </div>
         )}
         {gw?.endpoint && (
-          <div className="grid grid-cols-1 gap-1.5 min-w-0 pt-3 border-t border-white/[0.05]">
-            <div className="flex items-center"><h2 className="text-[13px] font-medium">One endpoint</h2>
+          <div className="grid grid-cols-1 gap-1.5 min-w-0 pt-3">
+            <div className="flex items-center"><h2 className="text-[13px] font-semibold">One endpoint</h2>
               <span className="ml-auto text-[11px] text-[var(--v-dim)]">{(gw.cluster_model ? 1 : 0) + gw.remote.length} models</span></div>
             <p className="text-[11.5px] text-[var(--v-dim)] leading-relaxed">The model served on the cluster and your OpenRouter models, at one address with a key that doesn't change between serves. Set a tool up once.</p>
             {[['gw', gw.endpoint, null], ['gwts', gw.endpoint_tailscale ?? '', 'Tailscale']].filter(([, v]) => v).map(([k, v, label]) => (
-              <div key={k} className="flex items-center gap-2 min-w-0 rounded-xl bg-black/25 shadow-[var(--v-sink)] pl-3 pr-1.5 py-1.5">
+              <div key={k} className="flex items-center gap-2 min-w-0 rounded-lg bg-[var(--v-sunk)] pl-3 pr-1.5 py-1.5">
                 {label && <span className="caps flex-none">{label}</span>}
                 <span className="font-mono text-[12px] truncate flex-1 min-w-0" title={v ?? ''}>{v}</span>
                 <button type="button" className="btn btn-ghost !h-7 !px-2 flex-none text-[11.5px]" onClick={() => copy(k ?? '', v ?? '')} aria-label={`Copy ${label ?? ''} endpoint`}>
                   {copied === k ? <><Check size={12} />Copied</> : <><Copy size={12} />Copy</>}</button>
               </div>
             ))}
-            <div className="flex items-center gap-2 min-w-0 rounded-xl bg-black/25 shadow-[var(--v-sink)] pl-3 pr-1.5 py-1.5">
+            <div className="flex items-center gap-2 min-w-0 rounded-lg bg-[var(--v-sunk)] pl-3 pr-1.5 py-1.5">
               <span className="caps flex-none">Key</span>
               <span className="font-mono text-[12px] truncate flex-1 min-w-0 text-oracle-muted">{gw.key.slice(0, 5)}{'•'.repeat(12)}</span>
               <button type="button" className="btn btn-ghost !h-7 !px-2 flex-none text-[11.5px]" onClick={() => copy('gwkey', gw.key)} aria-label="Copy the endpoint's key">
@@ -486,7 +480,7 @@ export function InferenceView({ pods, sample }: { pods: Pod[]; sample?: Inferenc
             <span className="text-[11px] text-[var(--v-faint)]">For ~/.config/opencode/opencode.json: a “fermion” provider with every model here. Any OpenAI client works with the address and key.</span>
           </div>
         )}
-        <div className="mt-auto pt-2 border-t border-white/[0.05] grid gap-1">
+        <div className="mt-auto pt-2 grid gap-1">
           <span className="caps">llama.cpp on each node</span>
           {nodes.map((p) => {
             const t = state.tools[p.id] ?? {};

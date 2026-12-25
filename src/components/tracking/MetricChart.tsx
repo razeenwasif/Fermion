@@ -9,7 +9,7 @@ import { fmtStep, fmtValue, smooth, useZoom, type Series, type StepRange } from 
 
 export interface ChartLine { key: string; label: string; color: string; series: Series; runId?: string; metric?: string; factor?: number }
 
-const TICK = { fill: '#6a6878', fontSize: 10.5, fontFamily: 'JetBrains Mono, ui-monospace' };
+const TICK = { fill: '#6E6E77', fontSize: 10.5, fontFamily: 'ui-monospace, SF Mono, Menlo, monospace' };
 
 export function MetricChart({ lines, smoothing = 0, seconds = false, height = 180, log = false, range = null, onZoom }: {
   lines: ChartLine[]; smoothing?: number; seconds?: boolean; height?: number; log?: boolean;
@@ -57,16 +57,16 @@ export function MetricChart({ lines, smoothing = 0, seconds = false, height = 18
             setDrag(null);
           } : undefined}
           onMouseLeave={onZoom ? () => setDrag(null) : undefined}>
-          <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="1 6" strokeLinecap="round" vertical={false} />
+          <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
           <XAxis dataKey="step" type="number" domain={range ?? ['dataMin', 'dataMax']} allowDataOverflow={!!range} tick={TICK} axisLine={false} tickLine={false}
                  minTickGap={40} tickFormatter={(v: number) => fmtStep(v, seconds)} />
           <YAxis width={46} tick={TICK} axisLine={false} tickLine={false} domain={['auto', 'auto']} scale={log ? 'log' : 'auto'}
                  allowDataOverflow={log} tickFormatter={(v: number) => fmtValue(v)} />
           <Tooltip
-            cursor={{ stroke: 'rgba(255,255,255,0.12)', strokeDasharray: '1 5', strokeLinecap: 'round' }}
-            contentStyle={{ background: 'rgba(30,30,40,0.94)', border: 'none', borderRadius: 14, fontSize: 11.5,
+            cursor={{ stroke: 'rgba(255,255,255,0.12)', strokeWidth: 1 }}
+            contentStyle={{ background: '#16161B', border: 'none', borderRadius: 8, fontSize: 11.5,
                             boxShadow: '0 12px 30px -12px rgba(0,0,0,0.9)', padding: '8px 12px' }}
-            labelStyle={{ color: '#9c9aab' }}
+            labelStyle={{ color: '#8E8E99' }}
             labelFormatter={(v) => (seconds ? fmtStep(Number(v), true) : `step ${v}`)}
             formatter={(v, name) => {
               const key = String(name);
@@ -104,12 +104,12 @@ export function ZoomChart({ lines, ...rest }: { lines: ChartLine[]; smoothing?: 
     <div className="relative" onDoubleClick={() => setRange(null)} title={range ? undefined : 'Drag across the chart to zoom in'}>
       <MetricChart lines={shown} range={range} onZoom={setRange} {...rest} />
       {status && (
-        <div className="absolute top-0 right-2 flex items-center gap-2 h-[22px] pl-2.5 pr-1 rounded-full bg-[rgba(20,20,28,0.9)] text-[10.5px] text-[var(--v-dim)] whitespace-nowrap">
+        <div className="absolute top-0 right-2 flex items-center gap-2 h-[22px] pl-2.5 pr-1 rounded-[7px] bg-[rgba(17,17,20,0.94)] text-[10.5px] text-[var(--v-dim)] whitespace-nowrap">
           <span>{status.kind === 'loading' ? 'Loading the points…'
             : status.kind === 'every' ? `every point · ${fmtCount(status.points)}`
             : status.kind === 'thinned' ? `${fmtCount(status.points)} of ${fmtCount(status.total)} points · zoom in for all`
             : 'published copy · thinned'}</span>
-          <button type="button" onClick={() => setRange(null)} className="h-[18px] px-2 rounded-full bg-white/[0.06] text-oracle-muted hover:text-oracle-text">Reset</button>
+          <button type="button" onClick={() => setRange(null)} className="h-[18px] px-2 rounded-[5px] bg-white/[0.06] text-oracle-muted hover:text-oracle-text">Reset</button>
         </div>
       )}
     </div>

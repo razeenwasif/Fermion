@@ -4,7 +4,7 @@
 
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Loader2, Package, X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import type { Run } from '../../lib/runs';
 import { registerModelVersion, useModels, type ArtifactRef } from '../../lib/models';
 import { artifactsOfRun, fmtBytes, useArtifacts } from '../../lib/artifacts';
@@ -49,12 +49,11 @@ export function RegisterModel({ run, artifact, onClose, onDone }: {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] grid place-items-center bg-black/50 backdrop-blur-md px-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Register model" className="panel w-full max-w-[460px] p-5 grid gap-4" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[200] grid place-items-center bg-black/60 px-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Register model" className="float w-full max-w-[420px] p-5 grid gap-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2.5">
-          <Package size={16} className="text-oracle-accent" />
-          <h2 className="text-[14px] font-medium">Register a model version</h2>
-          <button type="button" className="ml-auto text-[var(--v-dim)] hover:text-oracle-text" aria-label="Close" onClick={onClose}><X size={15} /></button>
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Register a model version</h2>
+          <button type="button" className="btn btn-ghost btn-icon ml-auto -mr-1.5" aria-label="Close" onClick={onClose}><X size={14} /></button>
         </div>
 
         <label className="grid gap-1.5"><span className="caps">Artifact</span>

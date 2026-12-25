@@ -145,26 +145,26 @@ export function NewJobSheet({ open, preset, pods, runs, onClose, onPreview, onOp
       {open && (
         <motion.aside
           key="new-job"
-          initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-          className="fixed z-[260] right-3 top-[60px] bottom-3 w-[min(430px,calc(100vw-24px))] panel flex flex-col overflow-hidden shadow-[0_40px_120px_-30px_rgba(0,0,0,.95)]"
+          initial={{ x: 24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 24, opacity: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="fixed z-[260] right-2 top-2 bottom-2 w-[min(400px,calc(100vw-24px))] float flex flex-col overflow-hidden"
           role="dialog" aria-label="New job"
         >
-          <div className="flex items-center gap-2 px-5 pt-4 pb-2">
-            <h2 className="text-[15px] font-medium">New job</h2>
+          <div className="flex items-center gap-2 pl-4 pr-2.5 pt-3 pb-2.5">
+            <h2 className="text-[14px] font-semibold">New job</h2>
             <span className="text-[11px] text-[var(--v-dim)]">runs on your cluster</span>
-            <button type="button" className="btn btn-ghost ml-auto w-8 px-0" onClick={onClose} aria-label="Close"><X size={15} /></button>
+            <button type="button" className="btn btn-ghost btn-icon ml-auto" onClick={onClose} aria-label="Close"><X size={15} /></button>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pb-4 grid content-start gap-4">
-            {user && !isAdmin && <div className="rounded-xl px-3 py-2.5 text-[12px] bg-[rgba(234,197,138,.07)] text-[var(--v-warn)]">Only the cluster owner can submit jobs. You can still explore the preview.</div>}
+          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-4 grid content-start gap-4">
+            {user && !isAdmin && <div className="rounded-lg px-3 py-2.5 text-[12px] bg-[rgba(251,191,36,.1)] text-[var(--v-warn)]">Only the cluster owner can submit jobs. You can still explore the preview.</div>}
 
             {/* placement preview */}
-            <div className="rounded-2xl p-3.5 relative overflow-hidden" style={{ background: acc ? `linear-gradient(160deg, rgba(${acc.rgb},.14), rgba(${acc.rgb},.04))` : 'rgba(255,255,255,.025)', boxShadow: acc ? `inset 0 0 0 1px rgba(${acc.rgb},.25)` : undefined }}>
+            <div className="rounded-lg p-3" style={{ background: acc ? `rgba(${acc.rgb},.1)` : 'var(--v-s2)' }}>
               <div className="flex items-center gap-2">
                 <span className="caps">Placement</span>
                 <span className="pill ml-auto" style={{ color: startColor }}>{startLabel}{placement.wait_s ? ` · ~${Math.ceil(placement.wait_s / 60)} min` : ''}</span>
               </div>
-              <div className="mt-1.5 text-[16px] font-medium" style={acc ? { color: acc.ink } : undefined}>{placement.title}</div>
+              <div className="mt-1.5 text-[15px] font-semibold" style={acc ? { color: acc.ink } : undefined}>{placement.title}</div>
               <p className="text-[12px] text-oracle-muted mt-1 leading-relaxed">{placement.reason}</p>
               {trials > 1 && <p className="text-[11.5px] text-[var(--v-dim)] mt-1.5">{trials} trials, one at a time. The first goes here; each waits for the one before.</p>}
             </div>
@@ -180,15 +180,15 @@ export function NewJobSheet({ open, preset, pods, runs, onClose, onPreview, onOp
             <div className="grid gap-1.5">
               <span className="caps">Project folder</span>
               <input ref={folderRef} type="file" className="hidden" onChange={(e) => pickFolder(e.target.files)} {...({ webkitdirectory: '', directory: '' } as Record<string, string>)} />
-              <div className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 bg-white/[0.025]">
+              <div className="flex items-center gap-2.5 rounded-lg pl-3 pr-2 py-2 bg-[var(--v-s3)]">
                 <FolderOpen size={15} className="text-[var(--v-dim)] flex-none" />
                 <div className="min-w-0 flex-1 text-[12.5px]">
                   {snapBusy ? <span className="text-oracle-muted">Packing…</span>
                     : snap ? <><div className="truncate">{snap.name}</div><div className="font-mono text-[10.5px] text-[var(--v-dim)]">{snap.files} files · {(snap.body.length / 1024).toFixed(0)} KB packed · {snap.sha256.slice(0, 10)}{snap.skipped ? ` · ${snap.skipped} skipped` : ''}</div></>
                     : <span className="text-[var(--v-dim)]">None. The command runs in an empty folder.</span>}
                 </div>
-                {snap && <button type="button" className="btn btn-ghost h-7 px-2.5 text-[11.5px]" onClick={() => setSnap(null)}>Remove</button>}
-                <button type="button" className="btn h-7 px-3 text-[11.5px]" onClick={() => folderRef.current?.click()} disabled={snapBusy}>{snap ? 'Change' : 'Choose'}</button>
+                {snap && <button type="button" className="btn btn-ghost" onClick={() => setSnap(null)}>Remove</button>}
+                <button type="button" className="btn !bg-[var(--v-hover)]" onClick={() => folderRef.current?.click()} disabled={snapBusy}>{snap ? 'Change' : 'Choose'}</button>
               </div>
               {snapErr && <span className="text-[11.5px] text-[var(--v-err)]">{snapErr}</span>}
             </div>
@@ -197,13 +197,13 @@ export function NewJobSheet({ open, preset, pods, runs, onClose, onPreview, onOp
               <span className="caps">Run on</span>
               <div className="flex flex-wrap gap-1.5">
                 <button type="button" onClick={() => setPin(null)}
-                        className={`h-7 px-3 rounded-full text-[11.5px] font-medium transition-colors ${pin === null ? 'bg-[var(--v-s3)] text-oracle-text shadow-[inset_0_1px_0_rgba(255,255,255,.06)]' : 'text-[var(--v-dim)] bg-white/[0.025] hover:text-oracle-muted'}`}>Automatic</button>
+                        className={`h-7 px-2.5 rounded-[7px] text-[12px] font-medium transition-colors duration-100 ${pin === null ? 'bg-[var(--v-active)] text-oracle-text' : 'bg-[var(--v-s2)] text-[var(--v-dim)] hover:text-oracle-text'}`}>Automatic</button>
                 {nodes.map((n) => {
                   const p = pods.find((q) => q.id === n.id), a = p ? podAccent(p) : null, on = pin === n.id;
                   return (
                     <button key={n.id} type="button" onClick={() => setPin(n.id)} disabled={!n.online} title={n.online ? `Run only on ${n.name}` : `${n.name} is offline`}
-                            className="h-7 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-35"
-                            style={on && a ? { color: a.ink, background: `rgba(${a.rgb},.16)`, boxShadow: `inset 0 0 0 1px rgba(${a.rgb},.4)` } : { color: a?.ink, background: 'rgba(255,255,255,.025)', opacity: on ? 1 : 0.75 }}>
+                            className="h-7 px-2.5 rounded-[7px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors duration-100 disabled:opacity-35"
+                            style={on && a ? { color: a.ink, background: `rgba(${a.rgb},.18)` } : { color: 'rgb(var(--nexus-muted))', background: 'var(--v-s2)' }}>
                       <span className="w-1.5 h-1.5 rounded-full" style={{ background: a?.hex }} />{n.name}
                     </button>
                   );
@@ -214,21 +214,18 @@ export function NewJobSheet({ open, preset, pods, runs, onClose, onPreview, onOp
 
             <div className="grid gap-1.5">
               <span className="caps">Hardware</span>
-              <div className="grid grid-cols-4 gap-1 p-1 rounded-full bg-[#0e0e13] shadow-[var(--v-sink)]">
-                {ACCELS.map(([k, label]) => (
-                  <button key={k} type="button" onClick={() => setAccel(k)}
-                          className={`h-7 rounded-full text-[11.5px] font-medium transition-colors ${accel === k ? 'bg-[var(--v-s3)] text-oracle-text shadow-[inset_0_1px_0_rgba(255,255,255,.06)]' : 'text-[var(--v-dim)] hover:text-oracle-muted'}`}>{label}</button>
-                ))}
+              <div className="seg !grid grid-cols-4" role="group" aria-label="Hardware">
+                {ACCELS.map(([k, label]) => <button key={k} type="button" aria-pressed={accel === k} onClick={() => setAccel(k)} className="!px-1">{label}</button>)}
               </div>
             </div>
 
             {accel !== 'cpu' && (
               <label className="grid gap-1.5">
                 <span className="flex items-baseline"><span className="caps">GPU memory</span><span className="ml-auto font-mono text-[12px]">{fmtGb(gpu)} GB</span></span>
-                <input type="range" min={0.5} max={Math.ceil(maxGpu + 4)} step={0.5} value={gpu} onChange={(e) => setGpu(Number(e.target.value))} className="w-full accent-[rgb(var(--nexus-accent))]" />
+                <input type="range" min={0.5} max={Math.ceil(maxGpu + 4)} step={0.5} value={gpu} onChange={(e) => setGpu(Number(e.target.value))} className="w-full" />
                 <span className="flex gap-1.5 flex-wrap">{nodes.filter((n) => n.accelerator !== 'none').map((n) => {
                   const p = pods.find((q) => q.id === n.id), a = p ? podAccent(p) : null;
-                  return <button key={n.id} type="button" className="pill hover:brightness-125" style={a ? { color: a.ink } : undefined} onClick={() => setGpu(Math.floor(n.gpu_memory_gb * 2) / 2)}>{n.name} max {fmtGb(n.gpu_memory_gb)}</button>;
+                  return <button key={n.id} type="button" className="pill transition-colors duration-100 hover:bg-white/[0.1]" style={a ? { color: a.ink } : undefined} onClick={() => setGpu(Math.floor(n.gpu_memory_gb * 2) / 2)}>{n.name} max {fmtGb(n.gpu_memory_gb)}</button>;
                 })}</span>
               </label>
             )}
@@ -257,20 +254,20 @@ export function NewJobSheet({ open, preset, pods, runs, onClose, onPreview, onOp
                 <div key={i} className="grid grid-cols-[110px_1fr_auto] gap-2">
                   <input className="field font-mono text-[12px]" value={r.name} placeholder="lr" onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
                   <input className="field font-mono text-[12px]" value={r.values} placeholder="1e-4, 3e-4, 1e-3" onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, values: e.target.value } : x)))} />
-                  <button type="button" className="btn btn-ghost w-9 px-0" aria-label="Remove parameter" onClick={() => setRows(rows.filter((_, j) => j !== i))}><X size={14} /></button>
+                  <button type="button" className="btn btn-ghost btn-icon !h-[30px]" aria-label="Remove parameter" onClick={() => setRows(rows.filter((_, j) => j !== i))}><X size={14} /></button>
                 </div>
               ))}
               {badParam && <span className="text-[11px] text-[var(--v-err)]">Each parameter needs a name (letters, digits, _ or -) and at least one value.</span>}
               {params.length > 0 && !badParam && <span className="text-[11px] text-[var(--v-faint)] font-mono truncate">{command.trim()} {params.map((p) => `--${p.name.replace(/_/g, '-')} ${p.values[0]}`).join(' ')}</span>}
-              <button type="button" className="btn btn-ghost justify-start w-max h-7 px-2.5 text-[11.5px]" onClick={() => setRows([...rows, { name: '', values: '' }])}><Plus size={13} /> Add a parameter</button>
+              <button type="button" className="btn btn-ghost justify-start w-max -ml-1.5" onClick={() => setRows([...rows, { name: '', values: '' }])}><Plus size={13} /> Add a parameter</button>
             </div>
           </div>
 
-          <div className="px-5 py-3.5 border-t border-white/[0.05] flex items-center gap-2.5">
+          <div className="px-4 py-3 flex items-center gap-2.5">
             <div className="flex-1 min-w-0 text-[12px]">
-              {phase.k === 'upload' && <><span className="text-oracle-muted">Uploading project… {Math.round(phase.frac * 100)}%</span><div className="slash-bar h-1 mt-1.5"><i style={{ width: `${phase.frac * 100}%` }} /></div></>}
+              {phase.k === 'upload' && <><span className="text-oracle-muted">Uploading project… {Math.round(phase.frac * 100)}%</span><div className="slash-bar mt-1.5"><i style={{ width: `${phase.frac * 100}%` }} /></div></>}
               {phase.k === 'submit' && <span className="text-oracle-muted">Sending to the coordinator…</span>}
-              {phase.k === 'waiting' && <span className="text-oracle-muted animate-pulse">Waiting for the coordinator to pick it up…</span>}
+              {phase.k === 'waiting' && <span className="text-oracle-muted">Waiting for the coordinator to pick it up…</span>}
               {phase.k === 'claimed' && <span className="text-[var(--v-ok)]">Accepted · {phase.n} job{phase.n === 1 ? '' : 's'} queued.</span>}
               {phase.k === 'rejected' && <span className="text-[var(--v-err)]">Rejected: {phase.reason}</span>}
               {phase.k === 'error' && <span className="text-[var(--v-err)]">{phase.message}</span>}

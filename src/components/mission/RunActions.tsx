@@ -98,7 +98,7 @@ export const RunActions = ({ run, canCancel, onRegister, stale = false }: RunAct
               }
             }}
             disabled={deleteBusy}
-            className={`btn ${deleteArmed ? '!bg-rose-500/30 !border-rose-500/60 animate-pulse' : 'btn-ghost hover:!text-rose-300'}`}
+            className={`btn ${deleteArmed ? 'btn-armed' : 'btn-ghost hover:!text-[var(--v-err)]'}`}
             title={deleteArmed ? 'Click again within 3s to confirm' : 'Delete this run document'}
             aria-label="Delete run"
           >
@@ -108,7 +108,7 @@ export const RunActions = ({ run, canCancel, onRegister, stale = false }: RunAct
         )}
       </div>
       {error && (
-        <p className="text-[11px] text-[#f08c8c] font-mono max-w-[360px] truncate" title={error}>{error}</p>
+        <p className="text-[11px] text-[var(--v-err)] font-mono max-w-[360px] truncate" title={error}>{error}</p>
       )}
       {!error && note && <p className="text-[11px] text-[var(--v-ok)] max-w-[360px] truncate">{note}</p>}
     </div>

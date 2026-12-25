@@ -6,7 +6,7 @@ import { useAuth } from '../../lib/auth';
 import { ago, clearNotifications, markAllRead, markRead, sampleNotices, type Notice, type NoticeLevel } from '../../lib/notifications';
 import { disablePush, enablePush, usePushState } from '../../lib/push';
 
-// The title bar's bell (docs/PHASE5.md, 5d): the coordinator's notifications, newest
+// The top bar's bell (docs/PHASE5.md, 5d): the coordinator's notifications, newest
 // first, with an unread count. Clicking one opens its run, sweep or Fleet. The footer
 // turns on push for this browser; the Mac app shows them natively instead.
 
@@ -85,13 +85,13 @@ export const NotificationBell = ({ items, unread, onOpen }: Props) => {
       <button
         ref={anchor}
         onClick={() => setOpen((v) => !v)}
-        className="relative w-9 h-9 rounded-full flex items-center justify-center text-oracle-muted hover:text-oracle-text hover:bg-white/[0.04]"
+        className="btn btn-ghost btn-icon relative"
         aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
         aria-expanded={open}
       >
-        <Bell size={15} />
+        <Bell size={14} />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full text-[9.5px] font-semibold leading-[15px] text-center text-[#121218] bg-[rgb(var(--nexus-accent))] tabular-nums">
+          <span className="absolute top-0 right-0 min-w-[14px] h-[14px] px-[3px] rounded-full text-[9px] font-bold leading-[14px] text-center text-[var(--v-on-accent)] bg-oracle-accent tabular-nums">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -102,21 +102,21 @@ export const NotificationBell = ({ items, unread, onOpen }: Props) => {
           {open && pos && (
             <motion.div
               ref={panel}
-              initial={{ opacity: 0, y: -8, scale: 0.97 }}
+              initial={{ opacity: 0, y: -4, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.97 }}
-              transition={{ duration: 0.15 }}
+              exit={{ opacity: 0, y: -4, scale: 0.98 }}
+              transition={{ duration: 0.14, ease: 'easeOut' }}
               style={{ position: 'fixed', top: pos.top, right: pos.right, width: 'min(360px, calc(100vw - 24px))' }}
-              className="glass-panel rounded-2xl z-[300] shadow-[0_25px_60px_rgba(0,0,0,0.6)] flex flex-col max-h-[min(560px,calc(100dvh-90px))]"
+              className="float z-[300] flex flex-col max-h-[min(560px,calc(100dvh-90px))]"
               role="dialog"
               aria-label="Notifications"
             >
-              <div className="flex items-center gap-2 px-4 pt-3.5 pb-2.5">
-                <span className="text-[13px] font-medium">Notifications</span>
+              <div className="flex items-center gap-2 pl-4 pr-2.5 pt-2.5 pb-2">
+                <span className="text-[13px] font-semibold">Notifications</span>
                 {unread > 0 && <span className="text-[11px] text-[var(--v-dim)]">{unread} unread</span>}
                 <span className="ml-auto flex items-center gap-1">
-                  {unread > 0 && <button className="btn" onClick={() => markAllRead(items).catch(() => {})}>Mark all read</button>}
-                  {items.length > 0 && <button className="btn" onClick={clear}>{confirmClear ? 'Click to clear all' : 'Clear'}</button>}
+                  {unread > 0 && <button className="btn btn-ghost" onClick={() => markAllRead(items).catch(() => {})}>Mark all read</button>}
+                  {items.length > 0 && <button className="btn btn-ghost" onClick={clear}>{confirmClear ? 'Click to clear all' : 'Clear'}</button>}
                 </span>
               </div>
 
@@ -130,9 +130,9 @@ export const NotificationBell = ({ items, unread, onOpen }: Props) => {
                   <button
                     key={n.id}
                     onClick={() => pick(n)}
-                    className={`w-full text-left grid grid-cols-[10px_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 px-3 py-2.5 rounded-xl hover:bg-white/[0.04] ${n.read ? 'opacity-60' : ''}`}
+                    className={`w-full text-left grid grid-cols-[10px_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 px-2.5 py-2 rounded-lg transition-colors duration-100 hover:bg-[var(--v-s2)] ${n.read ? 'opacity-60' : ''}`}
                   >
-                    <span className="mt-[5px] w-2 h-2 rounded-full" style={{ background: DOT[n.level] }} aria-hidden />
+                    <span className="mt-[5px] w-[7px] h-[7px] rounded-full" style={{ background: DOT[n.level] }} aria-hidden />
                     <span className="text-[12.5px] font-medium text-oracle-text leading-snug">{n.title}</span>
                     {n.body && <span className="col-start-2 text-[12px] text-[var(--v-dim)] leading-snug line-clamp-2">{n.body}</span>}
                     <span className="col-start-2 text-[10.5px] text-[var(--v-dim)]">{ago(n.created_ms, now || n.created_ms)}{n.node ? ` · ${n.node}` : ''}</span>
@@ -140,7 +140,7 @@ export const NotificationBell = ({ items, unread, onOpen }: Props) => {
                 ))}
               </div>
 
-              <div className="border-t border-white/5 px-4 py-3 text-[11.5px] text-[var(--v-dim)] grid gap-1.5">
+              <div className="px-4 pt-2 pb-3 text-[11.5px] text-[var(--v-dim)] grid gap-1.5">
                 {window.nexusDesktop ? (
                   <span>The Mac app also shows each new one as a macOS notification.</span>
                 ) : push === 'unsupported' ? (
