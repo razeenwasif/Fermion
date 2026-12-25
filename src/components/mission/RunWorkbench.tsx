@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronRight, Copy, GitCompareArrows, ListChecks, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Activity, Check, ChevronRight, Copy, GitCompareArrows, ListChecks, Loader2, Plus, Trash2 } from 'lucide-react';
 import type { Pod } from '../../lib/fleet';
 import { deleteRun, formatRuntime, runProgress } from '../../lib/runs';
 import type { Run } from '../../lib/runs';
@@ -11,6 +11,7 @@ import { LogTail } from './LogTail';
 import { RunCard } from './RunCard';
 import { RUN_STATUS, isDeletable, isInFlight, isLive, isStale } from './runStatus';
 import { MissionViewSwitch } from './MissionViewSwitch';
+import { EmptyState } from '../shell/EmptyState';
 import type { MissionView } from './MissionViewSwitch';
 import { RunWorkspace } from '../tracking/RunWorkspace';
 import { fmtValue } from '../../lib/tracking';
@@ -43,13 +44,13 @@ interface RunWorkbenchProps {
 const Section = ({ title, summary, children, defaultOpen = false }: { title: string; summary: string; children: React.ReactNode; defaultOpen?: boolean }) => {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={`mx-2.5 my-1 rounded-2xl ${open ? 'bg-white/[0.02]' : ''}`}>
-      <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center gap-2.5 px-3 py-3 text-left rounded-2xl hover:bg-white/[0.02]">
-        <ChevronRight size={14} className={`text-[var(--v-dim)] transition-transform duration-300 ${open ? 'rotate-90' : ''}`} />
-        <span className="text-[12.5px] font-medium">{title}</span>
+    <div className={`mx-2 my-0.5`}>
+      <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center gap-2 px-2 h-8 text-left rounded-lg transition-colors duration-100 hover:bg-[var(--v-s2)]">
+        <ChevronRight size={14} className={`text-[var(--v-dim)] transition-transform duration-150 ${open ? 'rotate-90' : ''}`} />
+        <span className="text-[12.5px] font-semibold">{title}</span>
         {!open && <span className="ml-auto text-[11px] font-mono text-[var(--v-dim)] truncate max-w-[140px]">{summary}</span>}
       </button>
-      {open && <dl className="px-3 pb-3 grid gap-2">{children}</dl>}
+      {open && <dl className="pl-[30px] pr-2 pt-1 pb-3 grid gap-2">{children}</dl>}
     </div>
   );
 };
@@ -61,20 +62,19 @@ const Row = ({ k, v, title }: { k: string; v: React.ReactNode; title?: string })
   </div>
 );
 
-const Kpi = ({ label, value, unit, sub, tone, children }: { label: string; value: string; unit?: string; sub?: string; tone?: 'good'; children?: React.ReactNode }) => (
-  <div className="panel px-[18px] py-4">
-    <div className="caps">{label}</div>
-    <div className="mt-1.5 text-[26px] font-light tracking-[-0.03em] tabular-nums leading-[1.1]">
-      {value}{unit && <span className="text-[12px] text-[var(--v-dim)] font-normal ml-1">{unit}</span>}
+const Kpi = ({ label, value, unit, sub, tone }: { label: string; value: string; unit?: string; sub?: string; tone?: 'good' }) => (
+  <div className="panel px-3.5 py-3 min-w-0">
+    <div className="caps truncate" title={label}>{label}</div>
+    <div className="mt-1.5 flex items-baseline gap-1.5 min-w-0">
+      <span className="text-[20px] font-semibold tracking-[-0.02em] tabular-nums leading-none">{value}{unit && <span className="text-[12px] text-[var(--v-dim)] font-normal ml-0.5">{unit}</span>}</span>
+      {sub && <span className={`text-[11.5px] truncate ${tone === 'good' ? 'text-[var(--v-ok)]' : 'text-[var(--v-faint)]'}`}>{sub}</span>}
     </div>
-    {sub && <div className={`mt-2 text-[11.5px] truncate ${tone === 'good' ? 'text-[var(--v-ok)]' : 'text-[var(--v-dim)]'}`}>{sub}</div>}
-    {children}
   </div>
 );
 
 const CardHead = ({ title, right }: { title: React.ReactNode; right?: React.ReactNode }) => (
-  <div className="flex items-center gap-2.5 px-[18px] pt-4 pb-1.5">
-    <h4 className="text-[13px] font-medium">{title}</h4>
+  <div className="flex items-center gap-2.5 px-4 pt-3.5 pb-1.5">
+    <h4 className="text-[13px] font-semibold">{title}</h4>
     {right && <span className="ml-auto text-[11.5px] text-[var(--v-dim)]">{right}</span>}
   </div>
 );
@@ -176,10 +176,11 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
 
   if (!run) {
     return (
-      <div className="flex-1 panel flex flex-col items-center justify-center gap-3 text-center">
-        <MissionViewSwitch view={view} onChange={onViewChange} />
-        <p className="text-[13px] font-medium mt-4">No runs yet</p>
-        <button onClick={onStartRun} className="btn btn-primary"><Plus size={13} />New run</button>
+      <div className="flex-1 min-h-0 flex flex-col gap-3">
+        <div><MissionViewSwitch view={view} onChange={onViewChange} /></div>
+        <EmptyState icon={Activity} title="No runs yet" message="Jobs show up here as soon as the coordinator queues them.">
+          <button onClick={onStartRun} className="btn btn-primary"><Plus size={13} />New run</button>
+        </EmptyState>
       </div>
     );
   }
@@ -197,21 +198,20 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
         {runs.map((r) => <RunCard key={r.id} run={r} canCancel={canAct(r)} onRegister={r.status === 'completed' ? onRegister : undefined} />)}
       </div>
 
-      <div className="hidden lg:grid flex-1 min-h-0 grid-cols-[284px_minmax(0,1fr)_300px] gap-3.5">
+      <div className="hidden lg:grid flex-1 min-h-0 grid-cols-[272px_minmax(0,1fr)_280px] gap-3">
         {/* ── Run list ── */}
-        <aside className="panel flex flex-col min-h-0 px-2.5 pt-3.5 pb-2.5">
-          <div className="flex items-center gap-2 px-1.5 pb-3">
+        <aside className="panel flex flex-col min-h-0 p-2">
+          <div className="flex items-center gap-1.5 px-1 pt-1 pb-2.5">
             <MissionViewSwitch view={view} onChange={onViewChange} />
-            <button onClick={() => (picking ? stopPicking() : setPicking(true))} className={`btn !w-[30px] !h-[30px] !px-0 ml-auto ${picking ? 'btn-accent' : ''}`}
+            <button onClick={() => (picking ? stopPicking() : setPicking(true))} className={`btn btn-icon ml-auto ${picking ? 'btn-accent' : ''}`}
               title={picking ? 'Done selecting' : 'Select runs to delete'} aria-label={picking ? 'Done selecting' : 'Select runs'} aria-pressed={picking}><ListChecks size={14} /></button>
-            <button onClick={onStartRun} className="btn !w-[30px] !h-[30px] !px-0" title="New run" aria-label="New run"><Plus size={14} /></button>
+            <button onClick={onStartRun} className="btn btn-icon" title="New run" aria-label="New run"><Plus size={14} /></button>
           </div>
-          <div className="flex gap-1.5 px-1.5 pb-2.5">
+          <div className="seg mx-1 mb-1" role="group" aria-label="Filter runs">
             {([['all', 'All'], ['live', 'Live'], ['failed', 'Failed'], ['mine', 'Mine']] as [Filter, string][]).map(([f, l]) => (
               (f !== 'mine' || currentUid) && (
-                <button key={f} onClick={() => setFilter(f)}
-                  className={`h-[26px] px-[11px] rounded-full text-[11.5px] flex items-center gap-1.5 transition-colors ${filter === f ? 'text-oracle-text bg-oracle-accent/[0.12]' : 'text-oracle-muted bg-white/[0.025] hover:text-oracle-text'}`}>
-                  {l}<span className="font-mono text-[10.5px] text-[var(--v-dim)]">{counts[f]}</span>
+                <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="flex-1 !px-1">
+                  {l} <span className="text-[10.5px] text-[var(--v-faint)] tabular-nums">{counts[f]}</span>
                 </button>
               )
             ))}
@@ -219,7 +219,7 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
           <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
             {groups.map(([g, rs]) => rs.length > 0 && (
               <div key={g}>
-                <div className="caps px-2.5 pt-3.5 pb-1.5">{g} · {rs.length}</div>
+                <div className="section-label px-2.5 pt-3.5 pb-1.5">{g} · {rs.length}</div>
                 {rs.map((r) => {
                   const rp = runProgress(r);
                   const on = r.id === run.id;
@@ -228,13 +228,13 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
                       onClick={() => (picking ? canDelete(r) && togglePick(r.id) : onSelect(r.id))}
                       aria-pressed={picking ? picked.has(r.id) : undefined}
                       title={picking && !canDelete(r) ? (r.status === 'queued' ? 'Queued: cancel it first' : isInFlight(r) ? 'Still running: cancel it first' : 'Only the run’s owner can delete it') : undefined}
-                      className={`block w-full my-0.5 px-3 py-[11px] rounded-2xl text-left transition-colors ${picking && !canDelete(r) ? 'opacity-40 cursor-not-allowed' : ''} ${(picking ? picked.has(r.id) : on) ? 'bg-gradient-to-br from-oracle-accent/[0.13] to-oracle-accent/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]' : 'hover:bg-white/[0.025]'}`}>
+                      className={`row my-px ${picking && !canDelete(r) ? 'opacity-40' : ''} ${(picking ? picked.has(r.id) : on) ? 'on' : ''}`}>
                       <div className="flex items-center gap-[11px]">
                         {picking
-                          ? <span className={`w-[14px] h-[14px] -ml-[3px] rounded-[5px] flex-none grid place-items-center ${picked.has(r.id) ? 'bg-oracle-accent text-[#0c0c11]' : 'shadow-[inset_0_0_0_1.5px_var(--v-faint)]'}`}>{picked.has(r.id) && <Check size={10} strokeWidth={3} />}</span>
+                          ? <span className={`w-[14px] h-[14px] -ml-[3px] rounded-[5px] flex-none grid place-items-center ${picked.has(r.id) ? 'bg-oracle-accent text-[var(--v-on-accent)]' : 'shadow-[inset_0_0_0_1.5px_var(--v-faint)]'}`}>{picked.has(r.id) && <Check size={10} strokeWidth={3} />}</span>
                           : <span className={`w-2 h-2 rounded-full flex-none ${RUN_STATUS[r.status].dot}`} />}
-                        <span className="text-[13px] font-medium truncate flex-1">{r.spec.name}</span>
-                        <span className="text-[10.5px] font-mono text-[var(--v-dim)]">{r.id.slice(-4)}</span>
+                        <span className="text-[12.5px] font-medium truncate flex-1">{r.spec.name}</span>
+                        <span className="text-[10.5px] font-mono text-[var(--v-faint)]">{r.id.slice(-4)}</span>
                       </div>
                       <div className="flex justify-between gap-2 pl-[19px] mt-0.5 text-[11.5px] text-[var(--v-dim)]">
                         <span className="truncate">{r.pod_id}{r.sweep_id && <span className="text-oracle-accent"> · {r.sweep_id.slice(0, 8)}</span>}</span>
@@ -245,16 +245,16 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
                             : formatAgo(r.finished_at_ms ?? r.started_at_ms)}
                         </span>
                       </div>
-                      {isLive(r, pods) && rp.frac !== null && <div className="slash-bar !h-1 ml-[19px] mt-2"><i style={{ width: `${rp.frac * 100}%` }} /></div>}
+                      {isLive(r, pods) && rp.frac !== null && <div className="slash-bar !h-[3px] ml-[19px] mt-2"><i style={{ width: `${rp.frac * 100}%` }} /></div>}
                     </button>
                   );
                 })}
               </div>
             ))}
-            {shown.length === 0 && <p className="px-3 py-6 text-[12px] text-[var(--v-dim)]">No runs match this filter.</p>}
+            {shown.length === 0 && <p className="px-2.5 py-6 text-[12px] text-[var(--v-dim)]">No runs match this filter.</p>}
           </div>
           {picking && (
-            <div className="flex-none mt-2 pt-2.5 border-t border-white/[0.05] px-1.5 flex flex-col gap-1.5">
+            <div className="flex-none mt-1 pt-2 px-1.5 flex flex-col gap-1.5">
               <div className="flex items-center gap-2">
                 <span className="text-[11.5px] text-oracle-muted">{picked.size} selected</span>
                 <button className="btn btn-ghost !h-7 !px-2 text-[11.5px] ml-auto"
@@ -262,25 +262,25 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
                   {picked.size ? 'Clear' : `All ${shown.filter(canDelete).length}`}
                 </button>
                 <button disabled={!picked.size || bulk === 'busy'} onClick={deletePicked}
-                  className={`btn !h-7 text-[11.5px] ${bulk === 'armed' ? '!bg-rose-500/30 animate-pulse' : 'btn-danger'}`}>
+                  className={`btn !h-7 text-[11.5px] ${bulk === 'armed' ? 'btn-armed' : 'btn-danger'}`}>
                   {bulk === 'busy' ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
                   {bulk === 'armed' ? `Delete ${picked.size}?` : 'Delete'}
                 </button>
               </div>
               {bulkError && <p className="text-[11px] text-[var(--v-err)]">{bulkError}</p>}
-              <p className="text-[10.5px] text-[var(--v-faint)] leading-snug">Deletes the run records. Job history on the coordinator and files on the nodes stay.</p>
+              <p className="text-[11px] text-[var(--v-faint)] leading-snug">Deletes the run records. Job history on the coordinator and files on the nodes stay.</p>
             </div>
           )}
         </aside>
 
         {/* ── Run canvas ── */}
-        <main className="flex flex-col gap-3.5 min-w-0 min-h-0 overflow-y-auto no-scrollbar">
-          <div className="panel flex items-start gap-4 px-[22px] py-5 flex-none bg-[radial-gradient(600px_200px_at_0%_0%,rgb(var(--nexus-accent)/0.1),transparent_70%),linear-gradient(180deg,var(--v-s2),var(--v-s1))]">
+        <main className="flex flex-col gap-3 min-w-0 min-h-0 overflow-y-auto no-scrollbar">
+          <div className="panel flex items-start gap-4 px-4 py-3.5 flex-none">
             <div className="min-w-0 flex-1">
-              <h1 className="text-[24px] font-medium tracking-[-0.025em] truncate">{run.spec.name}</h1>
-              <div className="mt-2 flex items-center gap-2.5 text-[12.5px] text-[var(--v-dim)] whitespace-nowrap overflow-hidden">
-                <span className={`h-[26px] px-[11px] rounded-full inline-flex items-center gap-2 text-[12px] font-medium bg-white/[0.04] ${st.text}`}>
-                  <span className={`w-2 h-2 rounded-full ${st.dot}`} />{st.label}
+              <h1 className="text-[20px] font-semibold tracking-[-0.02em] truncate">{run.spec.name}</h1>
+              <div className="mt-1.5 flex items-center gap-2 text-[12px] text-[var(--v-dim)] whitespace-nowrap overflow-hidden">
+                <span className={`pill ${st.text}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />{st.label}
                 </span>
                 <span className="font-mono">{run.id}</span>
                 <span>on <b className="text-oracle-text font-medium">{run.pod_id}</b>{pod && ` · ${pod.accelerator.device_count}× ${pod.accelerator.sku}`}</span>
@@ -290,7 +290,7 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
             <RunActions run={run} canCancel={canAct(run)} stale={isStale(run, pods)} onRegister={run.status === 'completed' ? onRegister : undefined} />
           </div>
 
-          <div className="grid grid-cols-4 gap-3.5 flex-none">
+          <div className="grid grid-cols-4 gap-3 flex-none">
             {(() => {
               const top = headline(run);
               return [...top.map(([k, v]) => <Kpi key={k} label={k} value={fmtValue(v)} />),
@@ -301,18 +301,16 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
                 ][i])];
             })()}
             <Kpi label={live ? 'Progress · ETA' : 'Progress'} value={p.frac !== null ? (p.frac * 100).toFixed(1) : '—'} unit={p.frac !== null ? '%' : undefined}
-              sub={p.etaMs !== null ? `${formatDuration(p.etaMs)} left` : run.finished_at_ms ? `finished ${formatAgo(run.finished_at_ms)}` : undefined}>
-              {p.frac !== null && <div className="slash-bar mt-2.5"><i style={{ width: `${p.frac * 100}%` }} /></div>}
-            </Kpi>
+              sub={p.etaMs !== null ? `${formatDuration(p.etaMs)} left` : run.finished_at_ms ? `finished ${formatAgo(run.finished_at_ms)}` : undefined} />
           </div>
 
           <RunWorkspace run={run} live={isInFlight(run)} systemColor={podAccent(pod).ink} />
 
-          <div className="grid grid-cols-[1.1fr_1fr] gap-3.5 flex-none h-[300px]">
+          <div className="grid grid-cols-[1.1fr_1fr] gap-3 flex-none h-[300px]">
             <LogTail run={run} />
             <div className="panel flex flex-col min-h-0">
               <CardHead title="Events" right="this run · live" />
-              <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[18px] pt-1 pb-3.5 font-mono text-[11.5px] leading-[1.95]">
+              <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-1 pb-3 font-mono text-[11px] leading-[1.8]">
                 {runEvents.length === 0
                   ? <p className="text-[var(--v-dim)]">No events for this run since the console opened.</p>
                   : runEvents.map((e) => (
@@ -328,20 +326,20 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
 
         {/* ── Configuration inspector ── */}
         <aside className="panel flex flex-col min-h-0">
-          <div className="flex items-center gap-2 px-[18px] pt-[18px] pb-2 flex-none">
-            <h3 className="text-[13px] font-medium">Configuration</h3>
+          <div className="flex items-center gap-2 px-4 pt-3.5 pb-1.5 flex-none">
+            <h3 className="text-[13px] font-semibold">Configuration</h3>
             <span className="ml-auto text-[11px] font-mono text-[var(--v-dim)] truncate max-w-[150px]">{run.cluster.project_name}</span>
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
             <ClusterInspector run={run} pod={pod} />
             {run.command && (
               <div className="pt-3">
-                <div className="caps px-[22px] mb-2">Command</div>
-                <pre className="sunk mx-3.5 rounded-[14px] px-3.5 py-3 text-[11px] font-mono text-oracle-muted whitespace-pre-wrap break-all leading-relaxed">{run.command}</pre>
+                <div className="px-4 mb-2 text-[12.5px] font-semibold">Command</div>
+                <pre className="sunk mx-3 rounded-lg px-3 py-2.5 text-[11px] font-mono text-oracle-muted whitespace-pre-wrap break-all leading-relaxed">{run.command}</pre>
               </div>
             )}
           </div>
-          <div className="flex gap-2 p-3.5 flex-none">
+          <div className="flex gap-2 p-3 flex-none">
             <button onClick={onCompare} className="btn flex-1"><GitCompareArrows size={13} />Compare</button>
             <button
               disabled={!run.command}
@@ -349,7 +347,7 @@ export const RunWorkbench = (props: RunWorkbenchProps) => {
                 if (!run.command) return;
                 try { await navigator.clipboard.writeText(run.command); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ }
               }}
-              className="btn btn-primary flex-1"
+              className="btn flex-1"
               title={run.command ? 'Copy the launch command' : 'No command recorded for this run'}
             >
               <Copy size={13} />{copied ? 'Copied' : 'Copy command'}

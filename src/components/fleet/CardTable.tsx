@@ -6,13 +6,14 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Plus } from 'lucide-react';
+import { CloudOff, LayoutGrid, Loader2, Plus } from 'lucide-react';
 import { startAgent, useBridgeStatus, type Pod, type PodHealthCheck } from '../../lib/fleet';
 import { useAuth } from '../../lib/auth';
 import type { Run } from '../../lib/runs';
 import { podAccent } from '../../lib/nodeAccent';
 import type { JobAccelerator } from '../../lib/placement';
 import { NexusMark } from '../NexusMark';
+import { EmptyState } from '../shell/EmptyState';
 import './cardTable.css';
 
 export interface FitPreview { best: string | null; why: Record<string, string | null> }
@@ -229,34 +230,35 @@ export function CardTable({ pods, runs, loading, error, canSubmit, preview, onNe
   cw = Math.floor(cw);
 
   return (
-    <div className="panel ct-felt flex-1 min-h-0 flex flex-col overflow-hidden relative">
-      <div className="flex items-center gap-3 px-4 md:px-5 pt-4 flex-wrap">
-        <h2 className="text-[13px] font-medium">Cluster</h2>
-        <span className="text-[11px] text-[var(--v-dim)]">{loading ? 'Loading…' : error ? error : `${pods.filter((p) => p.status !== 'offline').length} of ${pods.length} online`}</span>
+    <div className="flex-1 min-h-0 flex flex-col overflow-hidden relative">
+      <div className="flex items-center gap-3 pl-1 min-h-7 flex-wrap">
+        {/* What the cluster is doing: nodes up, then the coordinator's queue. */}
+        <span className="text-[12px] text-[var(--v-dim)]">
+          {error || loading ? null : <><b className="font-semibold text-oracle-text">{pods.filter((p) => p.status !== 'offline').length} of {pods.length}</b> online</>}</span>
+        {!error && !loading && <>
+          <span className="text-[12px] text-[var(--v-dim)]"><b className="font-semibold text-oracle-text">{running}</b> running</span>
+          <span className="text-[12px] text-[var(--v-dim)]">{queued ? <><b className="font-semibold text-oracle-text">{queued}</b> waiting</> : 'Queue empty'}</span>
+        </>}
         {bridge && <span className={`text-[11px] font-mono ${writesShare > 0.8 ? 'text-[var(--v-warn)]' : 'text-[var(--v-faint)]'}`}
                          title="Firestore writes the coordinator has made today; the free tier allows 20,000 a day (resets at midnight Pacific)">
           {(bridge.writesToday / 1000).toFixed(1)}k / {bridge.quota / 1000}k writes today</span>}
-        <div className="ct-dealer ml-auto order-last md:order-none w-full md:w-auto justify-center">
-          <NexusMark size={13} />
-          <b className="font-medium text-oracle-text">Coordinator</b>
-          {queued ? <><span className="stack">{Array.from({ length: Math.min(queued, 5) }, (_, i) => <i key={i} />)}</span><span>{queued} waiting</span></> : <span>queue empty</span>}
-          <span className="font-mono text-[11px] text-[var(--v-dim)]">{running} running</span>
-        </div>
-        <button type="button" className="btn btn-primary" onClick={() => onNewJob()} disabled={!canSubmit} title={canSubmit ? 'New job' : 'Only the cluster owner can submit jobs'}>
-          <Plus size={14} /> New job
+        <button type="button" className="btn btn-primary ml-auto" onClick={() => onNewJob()} disabled={!canSubmit} title={canSubmit ? 'New job' : 'Only the cluster owner can submit jobs'}>
+          <Plus size={13} />New job
         </button>
       </div>
 
       {quietMin > 0 && (
-        <div className="mx-4 md:mx-5 mt-3 rounded-2xl px-4 py-2.5 text-[12px] bg-[var(--v-warn)]/10 text-[var(--v-warn)]" role="status">
+        <div className="mt-3 rounded-[9px] px-3.5 py-2.5 text-[12px] leading-relaxed bg-[var(--v-warn)]/10 text-[var(--v-warn)]" role="status">
           The coordinator on atlas hasn't reported for {quietMin} min, so what you see here is out of date and new jobs wait.
-          Is atlas asleep, off or off the network? <span className="text-[var(--v-dim)]">Check with scripts/deploy.sh status mini.</span>
+          Is atlas asleep, off or off the network? <span className="text-oracle-muted">Check with scripts/deploy.sh status mini.</span>
         </div>
       )}
 
-      <div ref={tableRef} className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 md:px-6 pt-5 pb-28">
-        {table.length === 0 && !loading ? (
-          <p className="text-center text-sm text-[var(--v-dim)] mt-16">No nodes yet. Start the coordinator on atlas (cluster/README.md).</p>
+      <div ref={tableRef} className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 md:px-6 pt-8 pb-24">
+        {table.length === 0 ? (
+          error ? <EmptyState icon={CloudOff} title={/permission|sign in/i.test(error) ? 'Sign in to see the fleet' : "Can't reach the coordinator"} message={error} />
+          : loading ? <EmptyState icon={Loader2} spin title="Connecting to the coordinator" message="Your machines appear here as soon as it answers." />
+          : <EmptyState icon={LayoutGrid} title="No nodes yet" message="Start the coordinator on atlas (cluster/README.md). Each machine running the agent gets a card here." />
         ) : (
           <div className="ct-grid" style={{ '--cols': cols, '--cw': `${cw}px`, '--gap': `${gap}px`, '--k': cw / 260 } as CSSProperties}>
             {table.map((p, i) => (
@@ -269,16 +271,15 @@ export function CardTable({ pods, runs, loading, error, canSubmit, preview, onNe
         )}
       </div>
 
-      <div className="absolute left-1/2 -translate-x-1/2 bottom-4 flex items-center gap-1 p-1.5 rounded-full bg-[rgba(14,14,19,.88)] backdrop-blur-md shadow-[var(--v-raise)] z-10 max-w-[calc(100%-32px)] overflow-x-auto no-scrollbar">
-        <span className="text-[11.5px] text-[var(--v-dim)] px-2.5 whitespace-nowrap">Deal a job</span>
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-2 flex items-center gap-0.5 p-1 rounded-[11px] bg-[var(--v-s1)] z-10 max-w-full overflow-x-auto no-scrollbar">
+        <span className="text-[11.5px] text-[var(--v-faint)] px-2.5 whitespace-nowrap">Deal a job</span>
         {CHIPS.map(([label, preset, color]) => (
-          <button key={label} type="button" className="ct-chipbtn flex items-center gap-2 pr-3 pl-1 h-10 rounded-full hover:bg-white/[0.04] text-[12px] whitespace-nowrap disabled:opacity-40"
+          <button key={label} type="button" className="ct-chipbtn flex items-center gap-2 pr-3 pl-1.5 h-10 rounded-lg hover:bg-[var(--v-s3)] text-[12px] whitespace-nowrap transition-colors duration-100 disabled:opacity-40"
                   disabled={!canSubmit} onClick={() => onNewJob(preset)}>
             <span className="ct-chip" style={{ '--cc': color } as CSSProperties} />{label}
           </button>
         ))}
       </div>
-
     </div>
   );
 }

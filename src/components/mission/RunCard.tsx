@@ -13,10 +13,10 @@ import { fmtValue } from '../../lib/tracking';
 const Chip = ({ children, tone = 'muted', title }: { children: React.ReactNode; tone?: 'muted' | 'warn' | 'err'; title?: string }) => (
   <span
     title={title}
-    className={`h-[22px] px-2.5 inline-flex items-center rounded-full text-[10.5px] font-medium ${
-      tone === 'err' ? 'text-[var(--v-err)] bg-[var(--v-err)]/[0.08]'
-        : tone === 'warn' ? 'text-[var(--v-warn)] bg-[var(--v-warn)]/[0.08]'
-        : 'text-oracle-muted bg-white/[0.04]'
+    className={`h-5 px-[7px] inline-flex items-center rounded-[5px] text-[11px] font-medium ${
+      tone === 'err' ? 'text-[var(--v-err)] bg-[var(--v-err)]/[0.12]'
+        : tone === 'warn' ? 'text-[var(--v-warn)] bg-[var(--v-warn)]/[0.12]'
+        : 'text-oracle-muted bg-white/[0.06]'
     }`}
   >
     {children}
@@ -32,7 +32,7 @@ export const RunCard = ({ run, canCancel, onRegister }: { run: Run; canCancel: b
   const last = series.length ? series[series.length - 1].v : null;
 
   return (
-    <article className="panel flex-none p-[18px] flex flex-col gap-3.5">
+    <article className="panel flex-none p-4 flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <span className={`mt-1.5 w-2 h-2 rounded-full flex-none ${st.dot}`} />
         <div className="flex-1 min-w-0">

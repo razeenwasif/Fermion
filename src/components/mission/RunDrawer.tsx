@@ -15,8 +15,8 @@ import { THEME_COLORS } from '../../lib/site';
 // so no card outgrows the others.
 
 const Tile = ({ k, v, title, wide }: { k: string; v: React.ReactNode; title?: string; wide?: boolean }) => (
-  <div className={`rounded-[14px] bg-white/[0.025] px-3 py-2 min-w-0 ${wide ? 'col-span-2' : ''}`} title={title}>
-    <dt className="text-[10.5px] text-[var(--v-dim)]">{k}</dt>
+  <div className={`rounded-lg bg-[var(--v-s2)] px-2.5 py-2 min-w-0 ${wide ? 'col-span-2' : ''}`} title={title}>
+    <dt className="text-[11px] text-[var(--v-faint)]">{k}</dt>
     <dd className="text-[12.5px] font-mono truncate">{v ?? '—'}</dd>
   </div>
 );
@@ -35,7 +35,7 @@ const DrawerChart = ({ run }: { run: Run }) => {
   return (
     <div className="h-full flex flex-col">
       <div className="flex items-center gap-2 px-2 text-[11px] font-mono text-[var(--v-dim)]">
-        <select value={name} onChange={(e) => setPicked(e.target.value)} className="bg-transparent text-oracle-text outline-none max-w-[60%] truncate">
+        <select value={name} onChange={(e) => setPicked(e.target.value)} className="bg-transparent text-oracle-text outline-none max-w-[60%] truncate rounded">
           {names.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
         <span className="ml-auto text-oracle-text">{fmtValue(s.value[s.value.length - 1])}</span>
@@ -51,19 +51,21 @@ export const RunDrawer = ({ run, canCancel, onRegister, onOpen, stale = false }:
   const c = run.cluster;
 
   return (
-    <div className="h-[250px] grid grid-cols-[1.45fr_0.9fr_1fr] gap-3.5">
+    <div className="h-[250px] grid grid-cols-[1.45fr_0.9fr_1fr] gap-3">
       {/* Run + metrics */}
-      <section className="panel flex flex-col min-w-0 min-h-0 px-[18px] pt-4 pb-2">
+      <section className="panel flex flex-col min-w-0 min-h-0 px-4 pt-3.5 pb-2">
         <div className="flex items-start gap-3">
           <span className={`mt-[7px] w-2 h-2 rounded-full flex-none ${st.dot}`} />
           <div className="min-w-0 flex-1">
-            <h2 className="text-[15px] font-medium tracking-tight truncate">{run.spec.name}</h2>
+            <h2 className="text-[14px] font-semibold tracking-[-0.01em] truncate">{run.spec.name}</h2>
             <p className="text-[11px] font-mono text-[var(--v-dim)] truncate">
               {run.id} · {run.pod_id} · <span className={st.text}>{st.label.toLowerCase()}</span> · {formatRuntime(run)}
             </p>
           </div>
-          <button onClick={onOpen} className="btn" title="Open this run in the Runs workbench"><PanelRight size={13} />Open</button>
-          <RunActions run={run} canCancel={canCancel} stale={stale} onRegister={run.status === 'completed' ? onRegister : undefined} />
+          <div className="flex items-start gap-1.5 flex-none">
+            <button onClick={onOpen} className="btn" title="Open this run in the Runs workbench"><PanelRight size={13} />Open</button>
+            <RunActions run={run} canCancel={canCancel} stale={stale} onRegister={run.status === 'completed' ? onRegister : undefined} />
+          </div>
         </div>
         {(p.frac !== null || c.progress_label) && (
           <div className="flex items-center gap-5 mt-2.5 text-[11px] font-mono text-[var(--v-dim)]">
@@ -78,8 +80,8 @@ export const RunDrawer = ({ run, canCancel, onRegister, onOpen, stale = false }:
       <LogTail run={run} />
 
       {/* What it asked for */}
-      <section className="panel flex flex-col min-w-0 min-h-0 px-[18px] pt-4 pb-3.5">
-        <h5 className="flex items-center text-[13px] font-medium mb-3">
+      <section className="panel flex flex-col min-w-0 min-h-0 px-4 pt-3.5 pb-3.5">
+        <h5 className="flex items-center text-[13px] font-semibold mb-3">
           Configuration
           <span className="ml-auto text-[11px] font-normal text-[var(--v-dim)] font-mono truncate max-w-[55%]">{c.project_name}</span>
         </h5>

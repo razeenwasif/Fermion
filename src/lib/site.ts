@@ -27,13 +27,13 @@ export interface ThemeColors {
 }
 
 export const THEME_COLORS: ThemeColors = {
-  // Velvet palette — keep `accent` in step with --nexus-accent in index.css.
-  chartPrimary: '#d8dcec',
-  chartSeries: ['#b4c6e6', '#c7b6f0', '#a9d6c0', '#ecb89a', '#9c9aab', '#e2e0ea'],
-  accent: '#b4c6e6',
-  vramBar: '#b4c6e6',
-  hbmBar: '#d8dcec',
-  saturationBar: '#9c9aab',
-  vitalsBall: { training: '#b4c6e6', idle: '#d8dcec' },
-  vitalsSpot: '#d8dcec',
+  // The family palette. Keep `accent` in step with --nexus-accent in index.css.
+  chartPrimary: '#D4D4DC',
+  chartSeries: ['#7A89FF', '#4BC3F7', '#34D399', '#FBBF24', '#E88255', '#A78BFA'],
+  accent: '#7A89FF',
+  vramBar: '#7A89FF',
+  hbmBar: '#D4D4DC',
+  saturationBar: '#8E8E99',
+  vitalsBall: { training: '#7A89FF', idle: '#D4D4DC' },
+  vitalsSpot: '#D4D4DC',
 };

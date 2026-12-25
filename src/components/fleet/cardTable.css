@@ -2,12 +2,30 @@
    accent (--c: "r,g,b", --ink, --hex set per card). Sizes are in em off
    --k so a card scales as one piece. */
 
-.ct-felt {
-  background:
-    radial-gradient(900px 500px at 50% 40%, rgb(var(--nexus-accent) / 0.05), transparent 70%),
-    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.45)),
-    linear-gradient(180deg, var(--v-s2), var(--v-s1));
+/* The cards keep their own palette and typeface, whatever the app's theme does (index.css): these are the
+   values they were drawn with. */
+.ct-card {
+  --nexus-accent: 180 198 230;
+  --nexus-text: 236 235 242;
+  --nexus-muted: 156 154 171;
+  --v-s3: #1e1e28;
+  --v-dim: #6a6878;
+  --v-faint: #3b3a47;
+  --v-ok: #8fd8b5;
+  --v-warn: #eac58a;
+  --v-err: #ee9a9a;
+  color: rgb(var(--nexus-text));
+  font-family: Inter, system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
 }
+.ct-card .font-mono { font-family: 'JetBrains Mono', monospace; }
+.ct-card .btn { border-radius: 999px; background: var(--v-s3); color: rgb(var(--nexus-text)); font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 14px -8px rgba(0, 0, 0, 0.8); }
+.ct-card .btn:hover:not(:disabled) { background: #24242f; }
+.ct-card .btn-primary { color: #0c0c11; background: linear-gradient(160deg, #fff, rgb(var(--nexus-accent)));
+  box-shadow: 0 10px 24px -10px rgb(var(--nexus-accent) / 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+.ct-card .btn-primary:hover:not(:disabled) { background: linear-gradient(160deg, #fff, rgb(var(--nexus-accent) / 0.85)); }
+
 .ct-grid { display: grid; justify-content: center; align-content: start; gap: var(--gap); grid-template-columns: repeat(var(--cols), var(--cw)); }
 
 .ct-card { width: var(--cw); height: calc(var(--cw) * 1.4); perspective: 1100px; font-size: calc(13px * var(--k)); position: relative;
@@ -109,12 +127,6 @@
 .ct-stamp.good span { border-color: var(--ink); color: var(--ink); background: rgba(10, 10, 14, 0.6); }
 .ct-card.nofit .ct-stamp, .ct-card.best .ct-stamp { display: grid; }
 .ct-card.flipped .ct-stamp { display: none; }
-
-.ct-dealer { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 8px; border-radius: 999px; background: rgba(14, 14, 19, 0.7); box-shadow: var(--v-sink);
-  font-size: 12.5px; color: rgb(var(--nexus-muted)); white-space: nowrap; }
-.ct-dealer .stack { display: flex; }
-.ct-dealer .stack i { width: 15px; height: 15px; border-radius: 50%; margin-left: -6px;
-  background: radial-gradient(circle, #C3B8FA 35%, #A99AF5 36% 60%, #fff 61% 66%, #A99AF5 67%); box-shadow: 0 0 8px rgba(169, 154, 245, 0.6); }
 
 .ct-chip { width: 34px; height: 34px; border-radius: 50%; flex: none; transition: transform 0.2s;
   background: radial-gradient(circle, var(--cc) 0 34%, #fff 35% 39%, var(--cc) 40% 62%, transparent 63%), repeating-conic-gradient(var(--cc) 0 15deg, #f4f2fa 15deg 30deg);

@@ -29,17 +29,17 @@ export function LogTail({ run }: { run: Run }) {
 
   return (
     <div className="panel flex flex-col min-h-0">
-      <div className="flex items-center gap-2.5 px-[18px] pt-4 pb-1.5">
-        <h4 className="text-[13px] font-medium">Log</h4>
-        {tail && !tail.done && <span className="w-1.5 h-1.5 rounded-full bg-[var(--v-ok)] animate-pulse" />}
+      <div className="flex items-center gap-2.5 px-4 pt-3.5 pb-2">
+        <h4 className="text-[13px] font-semibold">Log</h4>
+        {tail && !tail.done && <span className="w-1.5 h-1.5 rounded-full bg-[var(--v-ok)] animate-nexus-breathe" />}
         <span className="ml-auto text-[11.5px] text-[var(--v-dim)]">{state}{tail?.truncated ? ' · last 200 KB' : ''}</span>
       </div>
       <div ref={box} onScroll={(e) => { const el = e.currentTarget; follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24; }}
-           className="flex-1 min-h-0 overflow-auto no-scrollbar mx-2.5 mb-2.5 rounded-xl bg-black/25 shadow-[var(--v-sink)] px-3.5 py-2.5 font-mono text-[11.5px] leading-[1.7] whitespace-pre">
+           className="flex-1 min-h-0 overflow-auto no-scrollbar mx-2.5 mb-2.5 rounded-lg bg-[var(--v-sunk)] px-3 py-2.5 font-mono text-[11px] leading-[1.65] whitespace-pre">
         {lines.length === 0
           ? <span className="text-[var(--v-dim)]">{tail ? 'Nothing printed yet.' : 'Asking the coordinator for this job’s log…'}</span>
           : lines.map((l, i) => (
-            <div key={i} className={l.startsWith('DUET_PROGRESS') || l.startsWith('DUET_METRIC') ? 'text-[var(--v-faint)]' : l.startsWith('#') ? 'text-[var(--v-dim)] italic' : /error|traceback|exception/i.test(l) ? 'text-[var(--v-err)]' : 'text-oracle-muted'}>{l || ' '}</div>
+            <div key={i} className={l.startsWith('DUET_PROGRESS') || l.startsWith('DUET_METRIC') ? 'text-[var(--v-faint)]' : l.startsWith('#') ? 'text-[var(--v-dim)]' : /error|traceback|exception/i.test(l) ? 'text-[var(--v-err)]' : 'text-oracle-muted'}>{l || ' '}</div>
           ))}
       </div>
     </div>

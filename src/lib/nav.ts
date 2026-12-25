@@ -1,4 +1,4 @@
-// The app's tabs, in the side panel and the nav rail.
+// The app's tabs, as the sidebar lists them.
 import {
   LayoutGrid, Play, BarChart3, Cpu, Terminal, GitCompareArrows,
   FlaskConical, Package, Network, BookOpen, MessageSquare, Sparkles,

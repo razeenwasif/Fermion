@@ -9,6 +9,7 @@ import { formatRuntime } from '../lib/runs';
 import { fmtValue, groupOf, isSystem, useManyRunMetrics, type Series } from '../lib/tracking';
 import { formatAgo } from '../lib/format';
 import { ZoomChart } from './tracking/MetricChart';
+import { EmptyState } from './shell/EmptyState';
 import { RUN_STATUS } from './mission/runStatus';
 
 interface CompareProps {
@@ -21,7 +22,7 @@ interface CompareProps {
 }
 
 const MAX = 10;
-const RUN_COLORS = ['#B4C6E6', '#E9A15B', '#A99AF5', '#6FD3C1', '#EE8FA8', '#E5C85F', '#7DB7EE', '#F08A6E', '#7FC98F', '#D49BE8'];
+const RUN_COLORS = ['#7A89FF', '#E9A15B', '#A99AF5', '#6FD3C1', '#EE8FA8', '#E5C85F', '#7DB7EE', '#F08A6E', '#7FC98F', '#D49BE8'];
 
 const show = (v: unknown) => (v === null || v === undefined ? '—' : typeof v === 'number' ? fmtValue(v) : typeof v === 'object' ? JSON.stringify(v) : String(v));
 const readSmoothing = () => { try { return Number(localStorage.getItem('nexus.smoothing') ?? 0) || 0; } catch { return 0; } };
@@ -82,24 +83,23 @@ export const Compare = ({ runs, preselectSweepId, preselectIds, onPreselectConsu
     .some((x) => x.toLowerCase().includes(q)));
 
   return (
-    <div className="flex-1 min-h-0 grid gap-3.5 lg:grid-cols-[300px_minmax(0,1fr)] overflow-y-auto lg:overflow-hidden no-scrollbar">
-      <aside className="panel flex flex-col min-h-0 p-3">
-        <div className="flex items-center gap-2 px-1.5 pt-1 pb-2.5">
-          <GitCompareArrows size={14} className="text-oracle-accent" />
-          <h2 className="text-[13px] font-medium">Compare</h2>
+    <div className="flex-1 min-h-0 grid gap-3 lg:grid-cols-[300px_minmax(0,1fr)] overflow-y-auto lg:overflow-hidden no-scrollbar">
+      <aside className="panel flex flex-col min-h-0 p-2">
+        <div className="flex items-center gap-2 px-2 pt-1.5 pb-2.5">
+          <h2 className="text-[13px] font-semibold">Runs</h2>
           <span className="ml-auto text-[11px] text-[var(--v-dim)]">{ids.length}/{MAX}</span>
           {ids.length > 0 && <button type="button" className="text-[11px] text-oracle-accent hover:underline" onClick={() => setIds([])}>Clear</button>}
         </div>
-        <label className="flex items-center gap-1.5 h-[30px] px-2.5 mx-1 mb-2 rounded-full bg-white/[0.03] text-[12px]">
-          <Search size={12} className="text-[var(--v-dim)]" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, node, sweep, tag" className="bg-transparent outline-none flex-1 min-w-0" />
+        <label className="search mx-1 mb-2">
+          <Search size={12} className="flex-none" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, node, sweep, tag" />
         </label>
         <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar grid content-start auto-rows-max gap-0.5">
           {list.map((r) => {
             const on = ids.includes(r.id), st = RUN_STATUS[r.status];
             return (
               <button key={r.id} type="button" onClick={() => toggle(r.id)} disabled={!on && ids.length >= MAX}
-                      className={`text-left rounded-2xl px-3 py-2 transition-colors disabled:opacity-40 ${on ? 'bg-white/[0.05]' : 'hover:bg-white/[0.025]'}`}>
+                      className={`row disabled:opacity-40 ${on ? 'on' : ''}`}>
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-[4px] flex-none" style={on ? { background: color(r.id) } : { boxShadow: 'inset 0 0 0 1.5px var(--v-faint)' }} />
                   <span className="text-[12.5px] font-medium truncate flex-1">{r.spec.name}</span>
@@ -115,16 +115,13 @@ export const Compare = ({ runs, preselectSweepId, preselectIds, onPreselectConsu
         </div>
       </aside>
 
-      <main className="grid content-start auto-rows-max gap-3.5 min-h-0 overflow-y-auto no-scrollbar">
+      <main className="grid content-start auto-rows-max gap-3 min-h-0 overflow-y-auto no-scrollbar">
         {selected.length < 2 ? (
-          <div className="panel px-6 py-10 text-center">
-            <p className="text-[14px] font-medium">Pick two or more runs</p>
-            <p className="text-[12.5px] text-[var(--v-dim)] mt-1.5">Their metrics are overlaid here, followed by what differs in their config and how their results line up.</p>
-          </div>
+          <EmptyState icon={GitCompareArrows} title="Pick two or more runs" message="Their metrics are overlaid here, followed by what differs in their config and how their results line up." />
         ) : <>
-          <div className="panel flex items-center gap-2 px-[18px] py-3 flex-wrap">
+          <div className="panel flex items-center gap-2 pl-3 pr-2.5 py-2.5 flex-wrap">
             {selected.map((r) => (
-              <span key={r.id} className="h-[26px] pl-2.5 pr-1.5 rounded-full inline-flex items-center gap-1.5 text-[11.5px] bg-white/[0.04]">
+              <span key={r.id} className="h-7 pl-2.5 pr-1.5 rounded-[7px] inline-flex items-center gap-1.5 text-[12px] bg-[var(--v-s3)]">
                 <span className="w-2 h-2 rounded-full" style={{ background: color(r.id) }} />
                 <span className="max-w-[180px] truncate">{r.spec.name}</span>
                 <button type="button" aria-label={`Remove ${r.spec.name}`} onClick={() => toggle(r.id)} className="text-[var(--v-dim)] hover:text-oracle-text"><X size={12} /></button>
@@ -135,16 +132,16 @@ export const Compare = ({ runs, preselectSweepId, preselectIds, onPreselectConsu
               <input type="range" min={0} max={0.99} step={0.01} value={smoothing} onChange={(e) => setSmoothing(Number(e.target.value))} className="w-24" />
               <span className="font-mono w-8 text-right">{smoothing.toFixed(2)}</span>
             </label>
-            <label className="flex items-center gap-1.5 h-[28px] px-2.5 rounded-full bg-white/[0.03] text-[12px]">
-              <Search size={12} className="text-[var(--v-dim)]" />
-              <input value={metricQuery} onChange={(e) => setMetricQuery(e.target.value)} placeholder="Filter metrics" className="bg-transparent outline-none w-28" />
+            <label className="search">
+          <Search size={12} className="flex-none" />
+              <input value={metricQuery} onChange={(e) => setMetricQuery(e.target.value)} placeholder="Filter metrics" className="!w-28 !flex-none" />
             </label>
           </div>
 
           {groups.map(([group, names]) => (
             <section key={group}>
-              <div className="caps px-1 pb-2">{group} · {names.length}</div>
-              <div className="grid gap-3.5 grid-cols-1 xl:grid-cols-2">
+              <div className="px-1 pt-1 pb-2 text-[13px] font-semibold">{group} <span className="font-normal text-[var(--v-faint)]">{names.length}</span></div>
+              <div className="grid gap-3 grid-cols-1 xl:grid-cols-2">
                 {names.map((n) => {
                   const lines = selected.flatMap((r) => { const s = seriesOf(r)[n]; return s ? [{ key: r.id, label: r.spec.name, color: color(r.id), series: s, runId: r.id, metric: n }] : []; });
                   return (
@@ -163,7 +160,7 @@ export const Compare = ({ runs, preselectSweepId, preselectIds, onPreselectConsu
 
           <div className="panel overflow-x-auto no-scrollbar">
             <div className="flex items-center gap-3 px-4 pt-3.5 pb-2">
-              <h4 className="text-[13px] font-medium">Config</h4>
+              <h4 className="text-[13px] font-semibold">Config</h4>
               <span className="text-[11.5px] text-[var(--v-dim)]">{configKeys.filter(differs).length} of {configKeys.length} differ</span>
               <label className="ml-auto flex items-center gap-1.5 text-[11.5px] text-[var(--v-dim)]">
                 <input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} />Only what differs
@@ -178,7 +175,7 @@ export const Compare = ({ runs, preselectSweepId, preselectIds, onPreselectConsu
 
           {summaryKeys.length > 0 && (
             <div className="panel overflow-x-auto no-scrollbar">
-              <h4 className="text-[13px] font-medium px-4 pt-3.5 pb-2">Summary</h4>
+              <h4 className="text-[13px] font-semibold px-4 pt-3.5 pb-2">Summary</h4>
               <Table runs={selected} color={color} rows={summaryKeys.map((k) => {
                 const b = best(k);
                 return { key: k, cells: selected.map((r) => show(r.cluster.summary[k])), best: selected.map((r) => b !== null && r.cluster.summary[k] === b) };
@@ -204,7 +201,7 @@ function Table({ runs, color, rows }: {
       </tr></thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.key} className={`border-t border-white/[0.04] ${row.hot ? 'bg-oracle-accent/[0.05]' : ''}`}>
+          <tr key={row.key} className={`${row.hot ? 'bg-oracle-accent/[0.08]' : ''}`}>
             <td className="px-4 py-2 font-mono text-[var(--v-dim)] whitespace-nowrap">{row.key}</td>
             {row.cells.map((c, i) => <td key={i} className={`px-3 py-2 font-mono whitespace-nowrap ${row.best?.[i] ? 'text-[var(--v-ok)] font-medium' : ''}`}>{c}</td>)}
           </tr>

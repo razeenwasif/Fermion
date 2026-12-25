@@ -14,7 +14,7 @@ export default {
       colors: {
         nexus: {
           bg:     "rgb(var(--nexus-bg)     / <alpha-value>)",
-          panel:  "rgba(8, 8, 12, 0.55)",
+          panel:  "var(--v-s1)",
           border: "rgba(255, 255, 255, 0.07)",
           accent: "rgb(var(--nexus-accent) / <alpha-value>)",
           cyan:   "rgb(var(--nexus-cyan)   / <alpha-value>)",
@@ -27,7 +27,7 @@ export default {
         // rewrite. Both `text-nexus-accent` and `text-oracle-accent` work.
         oracle: {
           bg:     "rgb(var(--nexus-bg)     / <alpha-value>)",
-          panel:  "rgba(8, 8, 12, 0.55)",
+          panel:  "var(--v-s1)",
           border: "rgba(255, 255, 255, 0.07)",
           accent: "rgb(var(--nexus-accent) / <alpha-value>)",
           cyan:   "rgb(var(--nexus-cyan)   / <alpha-value>)",
@@ -37,8 +37,8 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Segoe UI', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ['ui-monospace', 'SF Mono', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       animation: {
         'glow-spin': 'spin 10s linear infinite',

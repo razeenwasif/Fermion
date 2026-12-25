@@ -43,8 +43,8 @@ export const tierCapabilities = (tier: Tier) => ({
 });
 
 export const tierMeta: Record<Tier, { label: string; color: string; bg: string; description: string }> = {
-  free:  { label: 'Core',  color: '#94a3b8', bg: 'rgba(148,163,184,0.15)', description: 'Local cluster control plane & tracking' },
-  pro:   { label: 'Pro',   color: '#7c3aed', bg: 'rgba(124,58,237,0.15)',  description: 'Cloud Relay, iOS push & Face ID tickets' },
-  field: { label: 'Team',  color: '#10b981', bg: 'rgba(16,185,129,0.15)',  description: 'Pro + multi-user RBAC, quotas & cloud artifacts' },
-  admin: { label: 'Admin', color: '#ec4899', bg: 'rgba(236,72,153,0.15)',  description: 'Full cluster access' },
+  free:  { label: 'Core',  color: '#8E8E99', bg: 'rgba(142,142,153,0.15)', description: 'Local cluster control plane & tracking' },
+  pro:   { label: 'Pro',   color: '#7A89FF', bg: 'rgba(122,137,255,0.15)',  description: 'Cloud Relay, iOS push & Face ID tickets' },
+  field: { label: 'Team',  color: '#34D399', bg: 'rgba(52,211,153,0.15)',  description: 'Pro + multi-user RBAC, quotas & cloud artifacts' },
+  admin: { label: 'Admin', color: '#A78BFA', bg: 'rgba(167,139,250,0.15)',  description: 'Full cluster access' },
 };

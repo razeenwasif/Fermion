@@ -2,10 +2,10 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles,
-  Search, ArrowUp, ArrowDown, CornerDownLeft, Command,
+  Search, ArrowUp, ArrowDown, CornerDownLeft,
   LayoutGrid, Play, BarChart3, Cpu, Terminal, GitCompareArrows,
   FlaskConical, Package, Network, BookOpen, MessageSquare,
-  LogIn, LogOut, Eye, Crown, ChevronRight,
+  LogIn, LogOut, Eye, Crown,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAuth, tierMeta } from '../lib/auth';
@@ -30,7 +30,7 @@ interface CommandItem {
   keywords?: string[];
   rightHint?: string;
   action: PaletteAction;
-  accent?: 'accent' | 'pink' | 'emerald' | 'cyan' | 'red';
+  danger?: boolean;
 }
 
 interface CommandPaletteProps {
@@ -71,7 +71,6 @@ export const CommandPalette = ({ open, onClose, onAction }: CommandPaletteProps)
         icon: Play,
         keywords: ['train', 'run', 'launch', 'job', 'start', 'mission', 'spawn', 'request'],
         action: { kind: 'startRun', podId: null },
-        accent: 'accent',
       },
       {
         id: 'a:startsweep',
@@ -81,20 +80,19 @@ export const CommandPalette = ({ open, onClose, onAction }: CommandPaletteProps)
         icon: FlaskConical,
         keywords: ['hyperparameter', 'sweep', 'grid', 'trials', 'tune', 'tuning', 'search'],
         action: { kind: 'startSweep' },
-        accent: 'accent',
       },
     ];
 
     const account: CommandItem[] = user
       ? [
-          { id: 'a:signout', group: 'Account', label: 'Sign Out', icon: LogOut, action: { kind: 'signout' }, accent: 'red' },
+          { id: 'a:signout', group: 'Account', label: 'Sign Out', icon: LogOut, action: { kind: 'signout' }, danger: true },
         ]
       : [
-          { id: 'a:signin', group: 'Account', label: 'Sign In', description: 'Email / password or Google', icon: LogIn, action: { kind: 'signin' }, accent: 'accent' },
+          { id: 'a:signin', group: 'Account', label: 'Sign In', description: 'Email / password or Google', icon: LogIn, action: { kind: 'signin' } },
         ];
 
     if (user && realTier !== 'pro' && realTier !== 'admin') {
-      account.push({ id: 'a:upgrade', group: 'Account', label: 'Upgrade to Pro', description: 'Cloud Relay, iOS push & Face ID tickets', icon: Crown, action: { kind: 'upgrade', tier: 'pro' }, accent: 'accent' });
+      account.push({ id: 'a:upgrade', group: 'Account', label: 'Upgrade to Pro', description: 'Cloud Relay, iOS push & Face ID tickets', icon: Crown, action: { kind: 'upgrade', tier: 'pro' } });
     }
     if (user && (realTier === 'pro' || realTier === 'field')) {
       account.push({
@@ -105,7 +103,7 @@ export const CommandPalette = ({ open, onClose, onAction }: CommandPaletteProps)
         icon: LogOut,
         keywords: ['cancel', 'unsubscribe', 'downgrade', 'subscription', 'plan', 'billing'],
         action: { kind: 'cancelSubscription' },
-        accent: 'red',
+        danger: true,
       });
     }
 
@@ -121,7 +119,6 @@ export const CommandPalette = ({ open, onClose, onAction }: CommandPaletteProps)
             icon: Eye,
             keywords: ['view', 'impersonate', 'tier', t],
             action: { kind: 'viewAs', tier: t === 'admin' ? null : t },
-            accent: 'pink',
           };
         })
       : [];
@@ -201,84 +198,50 @@ export const CommandPalette = ({ open, onClose, onAction }: CommandPaletteProps)
         <motion.div
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           transition={{ duration: 0.12 }}
-          className="fixed inset-0 z-[400] flex items-start justify-center p-4 pt-[15vh] bg-black/70 backdrop-blur-md"
+          className="fixed inset-0 z-[400] flex items-start justify-center px-4 pt-24 bg-black/55"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+            role="dialog" aria-modal="true" aria-label="Command palette"
+            initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.14, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[600px] glass-panel rounded-2xl overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.65)]"
+            className="float w-full max-w-[580px] overflow-hidden"
           >
-            {/* Search input */}
-            <div className="flex items-center gap-3 px-5 pt-4 pb-4 border-b border-white/5">
-              <Search size={16} className="text-oracle-muted" />
+            <div className="flex items-center gap-2.5 h-[46px] px-4">
+              <Search size={14} className="text-[var(--v-dim)] flex-none" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setSelectedIdx(0); }}
-                placeholder="Search commands, pages, or actions…"
-                className="flex-1 bg-transparent outline-none text-sm text-white placeholder:text-oracle-muted/50"
+                placeholder="Search pages and actions…"
+                className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-oracle-text placeholder:text-[var(--v-faint)]"
               />
-              <kbd className="text-[10px] font-mono text-oracle-muted bg-white/5 border border-white/10 rounded px-2 py-0.5">
-                esc
-              </kbd>
             </div>
 
-            {/* Results */}
-            <div className="max-h-[50vh] overflow-y-auto custom-scrollbar py-2">
+            <div className="max-h-[min(50vh,420px)] overflow-y-auto custom-scrollbar px-1.5 pb-1.5">
               {filtered.length === 0 && (
-                <div className="px-5 py-10 text-center">
-                  <p className="text-sm text-oracle-muted">No matches for <span className="text-white font-mono">"{query}"</span></p>
-                </div>
+                <p className="px-4 py-10 text-center text-[13px] text-[var(--v-dim)]">Nothing matches “<span className="text-oracle-text">{query}</span>”</p>
               )}
-
               {grouped.map(([group, groupItems]) => (
-                <div key={group} className="px-2 py-1">
-                  <div className="px-3 py-2 text-[10px] font-semibold text-oracle-muted/60 tracking-[0.18em] uppercase">
-                    {group}
-                  </div>
+                <div key={group} className="pb-1.5">
+                  <div className="section-label px-2.5 pt-2 pb-1.5">{group}</div>
                   {groupItems.map((item) => {
                     const idx = filtered.indexOf(item);
                     const selected = idx === selectedIdx;
-                    const accentColor = accentToColor(item.accent);
                     return (
                       <div
                         key={item.id}
                         data-palette-idx={idx}
                         onMouseEnter={() => setSelectedIdx(idx)}
                         onClick={() => { onAction(item.action); onClose(); }}
-                        className={`flex items-center gap-3 mx-1 px-3 py-2.5 rounded-lg cursor-pointer transition-colors ${
-                          selected ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'
-                        }`}
+                        className={`flex items-center gap-2.5 h-[34px] px-2.5 rounded-lg ${selected ? 'bg-[var(--v-active)]' : ''}`}
                       >
-                        <div
-                          className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
-                            selected ? '' : 'bg-white/[0.03]'
-                          }`}
-                          style={selected ? { background: `${accentColor}1A`, color: accentColor } : { color: 'rgba(255,255,255,0.7)' }}
-                        >
-                          <item.icon size={14} />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-sm truncate ${selected ? 'text-white' : 'text-white/85'}`}>
-                            {item.label}
-                          </p>
-                          {item.description && (
-                            <p className="text-[11px] text-oracle-muted truncate opacity-70">{item.description}</p>
-                          )}
-                        </div>
-                        {item.rightHint && (
-                          <kbd className="text-[10px] font-mono text-oracle-muted bg-white/5 border border-white/10 rounded px-1.5 py-0.5">
-                            {item.rightHint}
-                          </kbd>
-                        )}
-                        {selected && (
-                          <ChevronRight size={14} className="text-oracle-muted" />
-                        )}
+                        <item.icon size={14} strokeWidth={1.8} className={`flex-none ${item.danger ? 'text-[var(--v-err)]' : selected ? 'text-oracle-accent' : 'text-[var(--v-dim)]'}`} />
+                        <span className="text-[13px] text-oracle-text whitespace-nowrap">{item.label}</span>
+                        <span className="flex-1 min-w-0 truncate text-[12px] text-[var(--v-faint)]">{item.description}</span>
+                        {item.rightHint && <kbd className="key">{item.rightHint}</kbd>}
                       </div>
                     );
                   })}
@@ -286,17 +249,10 @@ export const CommandPalette = ({ open, onClose, onAction }: CommandPaletteProps)
               ))}
             </div>
 
-            {/* Footer hints */}
-            <div className="flex items-center justify-between px-5 py-2.5 border-t border-white/5 text-[10px] text-oracle-muted">
-              <div className="flex items-center gap-4">
-                <Hint label="navigate"><ArrowUp size={10} /><ArrowDown size={10} /></Hint>
-                <Hint label="select"><CornerDownLeft size={10} /></Hint>
-                <Hint label="close">esc</Hint>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Command size={10} />
-                <span className="font-mono">Fermion Palette</span>
-              </div>
+            <div className="flex items-center gap-4 h-9 px-4 bg-[var(--v-sunk)] text-[11px] text-[var(--v-faint)]">
+              <Hint label="Navigate"><ArrowUp size={10} /><ArrowDown size={10} /></Hint>
+              <Hint label="Select"><CornerDownLeft size={10} /></Hint>
+              <Hint label="Close">esc</Hint>
             </div>
           </motion.div>
         </motion.div>
@@ -307,21 +263,5 @@ export const CommandPalette = ({ open, onClose, onAction }: CommandPaletteProps)
 };
 
 const Hint = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="flex items-center gap-1.5">
-    <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/70">
-      {children}
-    </span>
-    <span>{label}</span>
-  </div>
+  <span className="flex items-center gap-1.5"><kbd className="key">{children}</kbd>{label}</span>
 );
-
-const accentToColor = (a?: CommandItem['accent']): string => {
-  switch (a) {
-    case 'pink':    return '#e2e8f0';
-    case 'emerald': return '#10b981';
-    case 'cyan':    return '#e2e8f0';
-    case 'red':     return '#f87171';
-    case 'accent':  return '#a4c4dc';
-    default:        return '#a4c4dc';
-  }
-};

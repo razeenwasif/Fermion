@@ -4,7 +4,7 @@ import type { Pod } from './fleet';
 // Duet; every machine added later takes the next unused colour in this
 // order (the coordinator assigns it, see cluster/nexus_cluster/accents.py,
 // which must list the same names in the same order). They mark *which
-// machine* — the app's ice accent stays for controls and "live" state.
+// machine* — the app's indigo accent stays for controls and "live" state.
 // `ink` is the lighter tone for text.
 export const NODE_ACCENTS = {
   copper:   { rgb: '233,161,91',  hex: '#E9A15B', ink: '#F2BB84' },
@@ -19,7 +19,7 @@ export const NODE_ACCENTS = {
   sand:     { rgb: '205,183,154', hex: '#CDB79A', ink: '#DFD0BC' },
   steel:    { rgb: '154,168,189', hex: '#9AA8BD', ink: '#BEC8D6' },
   ruby:     { rgb: '224,122,143', hex: '#E07A8F', ink: '#EDA3B2' },
-  neutral:  { rgb: '180,198,230', hex: '#B4C6E6', ink: '#D8DCEC' },   // = --nexus-accent
+  neutral:  { rgb: '180,198,230', hex: '#B4C6E6', ink: '#D8DCEC' },   // a node with no colour yet
 } as const;
 
 export type PodAccent = keyof typeof NODE_ACCENTS;

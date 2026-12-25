@@ -4,7 +4,8 @@
 // config key, and send the ticked runs to Compare.
 
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Columns3, GitCompareArrows, Search } from 'lucide-react';
+import { BarChart3, ArrowDown, ArrowUp, Check, Columns3, GitCompareArrows, Search } from 'lucide-react';
+import { EmptyState } from '../shell/EmptyState';
 import type { Pod } from '../../lib/fleet';
 import type { Run } from '../../lib/runs';
 import { formatRuntime } from '../../lib/runs';
@@ -134,34 +135,33 @@ export function RunsTable({ runs, pods, onCompare, onOpenRun }: {
   const configKeys = allCols.filter((c) => c.kind === 'config').map((c) => c.id);
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col gap-3.5">
-      <div className="panel flex items-center gap-2.5 px-4 py-3 flex-wrap">
-        <h2 className="text-[13px] font-medium">Experiments</h2>
-        <span className="text-[11.5px] text-[var(--v-dim)]">{rows.length} of {jobs.length} runs</span>
-        <label className="flex items-center gap-1.5 h-[30px] px-3 rounded-full bg-white/[0.03] text-[12px] flex-1 min-w-[220px] max-w-[460px]">
-          <Search size={12} className="text-[var(--v-dim)]" />
+    <div className="flex-1 min-h-0 flex flex-col gap-3">
+      <div className="flex items-center gap-2.5 flex-wrap">
+        <label className="search flex-1 min-w-[220px] max-w-[460px]">
+          <Search size={12} className="flex-none" />
           <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="lr<1e-3  tag:qwen3  status:failed  or any words"
-                 className="bg-transparent outline-none flex-1 min-w-0 font-mono text-[11.5px]" />
+                 className="font-mono text-[11.5px]" />
         </label>
-        <label className="flex items-center gap-1.5 text-[11.5px] text-[var(--v-dim)]">Group
-          <select value={groupBy} onChange={(e) => setGroupBy(e.target.value)} className="bg-white/[0.03] rounded-full h-[30px] px-2.5 text-oracle-text outline-none">
+        <span className="text-[11.5px] text-[var(--v-dim)]">{rows.length} of {jobs.length} runs</span>
+        <label className="flex items-center gap-1.5 ml-auto text-[11.5px] text-[var(--v-dim)]">Group
+          <select value={groupBy} onChange={(e) => setGroupBy(e.target.value)} className="field !w-auto !h-7">
             {GROUPS.map((g) => <option key={g} value={g}>{g === 'none' ? 'none' : g}</option>)}
             {configKeys.length > 0 && <optgroup label="config">{configKeys.map((k) => <option key={k} value={k}>{k}</option>)}</optgroup>}
           </select>
         </label>
         <div className="relative">
-          <button type="button" className={`btn ${picking ? 'btn-accent' : ''}`} onClick={() => setPicking((p) => !p)}><Columns3 size={13} />Columns</button>
+          <button type="button" aria-expanded={picking} className={`btn ${picking ? 'btn-accent' : ''}`} onClick={() => setPicking((p) => !p)}><Columns3 size={13} />Columns</button>
           {picking && (
-            <div className="absolute right-0 top-[36px] z-20 w-[260px] max-h-[360px] overflow-y-auto no-scrollbar rounded-2xl p-2 bg-[var(--v-s2,#1c1c24)] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]">
+            <div className="absolute right-0 top-[34px] z-20 w-[260px] max-h-[360px] overflow-y-auto no-scrollbar p-1.5 float">
               {(['config', 'summary'] as const).map((kind) => (
                 <div key={kind}>
-                  <div className="caps px-2 pt-2 pb-1">{kind}</div>
+                  <div className="section-label px-2 pt-2 pb-1.5">{kind}</div>
                   {allCols.filter((c) => c.kind === kind).map((c) => {
                     const on = visible.some((v) => v.key === c.key);
                     return (
-                      <button key={c.key} type="button" className="w-full flex items-center gap-2 px-2 py-1.5 rounded-xl text-left text-[12px] hover:bg-white/[0.04]"
+                      <button key={c.key} type="button" className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-[12px] hover:bg-[var(--v-s2)]"
                               onClick={() => setVisible(on ? visible.filter((v) => v.key !== c.key).map((v) => v.key) : [...visible.map((v) => v.key), c.key])}>
-                        <span className={`w-3.5 h-3.5 rounded-[5px] grid place-items-center ${on ? 'bg-oracle-accent text-[#0c0c11]' : 'shadow-[inset_0_0_0_1.5px_var(--v-faint)]'}`}>{on && <Check size={10} strokeWidth={3} />}</span>
+                        <span className={`w-3.5 h-3.5 rounded-[4px] grid place-items-center ${on ? 'bg-oracle-accent text-[var(--v-on-accent)]' : 'shadow-[inset_0_0_0_1.5px_var(--v-faint)]'}`}>{on && <Check size={10} strokeWidth={3} />}</span>
                         <span className="font-mono truncate">{c.label}</span>
                       </button>
                     );
@@ -179,13 +179,10 @@ export function RunsTable({ runs, pods, onCompare, onOpenRun }: {
 
       <div className="panel flex-1 min-h-0 overflow-auto no-scrollbar">
         {jobs.length === 0 ? (
-          <div className="px-6 py-12 text-center">
-            <p className="text-[14px] font-medium">No cluster runs yet</p>
-            <p className="text-[12.5px] text-[var(--v-dim)] mt-1.5">Runs appear here with their config and results once a job logs with fermion_track (or prints DUET_METRIC).</p>
-          </div>
+          <EmptyState icon={BarChart3} title="No cluster runs yet" message="Runs appear here with their config and results once a job logs with fermion_track (or prints DUET_METRIC)." />
         ) : (
           <table className="w-full text-[12px]">
-            <thead className="sticky top-0 z-10 bg-[var(--v-s1,#15151b)]">
+            <thead className="sticky top-0 z-10 bg-[var(--v-s1)]">
               <tr className="text-left text-[11px] text-[var(--v-dim)]">
                 <th className="w-9 px-3" />
                 {head('name', 'Run')}
@@ -215,15 +212,15 @@ function GroupRows({ label, runs, cols, pods, ticked, onTick, onOpen }: {
   return (
     <>
       {label !== null && (
-        <tr className="bg-white/[0.02]"><td colSpan={6 + cols.length} className="px-4 py-2 text-[11.5px]">
+        <tr className="bg-[var(--v-s2)]"><td colSpan={6 + cols.length} className="px-4 py-2 text-[11.5px]">
           <span className="font-medium">{label}</span><span className="text-[var(--v-dim)]"> · {runs.length}</span></td></tr>
       )}
       {runs.map((r) => {
         const st = RUN_STATUS[r.status], a = podAccent(pods.find((p) => p.id === r.pod_id)), on = ticked.has(r.id);
         return (
-          <tr key={r.id} className={`border-t border-white/[0.04] hover:bg-white/[0.02] ${on ? 'bg-oracle-accent/[0.05]' : ''}`}>
+          <tr key={r.id} className={`hover:bg-[var(--v-s2)] ${on ? 'bg-oracle-accent/[0.08]' : ''}`}>
             <td className="px-3"><button type="button" aria-label={`Select ${r.spec.name}`} aria-pressed={on} onClick={() => onTick(r.id)}
-                className={`w-3.5 h-3.5 rounded-[5px] grid place-items-center ${on ? 'bg-oracle-accent text-[#0c0c11]' : 'shadow-[inset_0_0_0_1.5px_var(--v-faint)]'}`}>{on && <Check size={10} strokeWidth={3} />}</button></td>
+                className={`w-3.5 h-3.5 rounded-[4px] grid place-items-center ${on ? 'bg-oracle-accent text-[var(--v-on-accent)]' : 'shadow-[inset_0_0_0_1.5px_var(--v-faint)]'}`}>{on && <Check size={10} strokeWidth={3} />}</button></td>
             <td className="px-3 py-2 max-w-[280px]">
               <button type="button" onClick={() => onOpen(r.id)} className="flex items-center gap-2 min-w-0 hover:underline text-left">
                 <span className={`w-2 h-2 rounded-full flex-none ${st.dot}`} /><span className="truncate font-medium">{r.spec.name}</span>
@@ -233,7 +230,7 @@ function GroupRows({ label, runs, cols, pods, ticked, onTick, onOpen }: {
             <td className="px-3 py-2 whitespace-nowrap text-[var(--v-dim)]">{formatAgo(r.cluster.queued_at_ms || r.started_at_ms)}</td>
             <td className="px-3 py-2 whitespace-nowrap text-[var(--v-dim)]">{r.status === 'queued' ? '—' : formatRuntime(r)}</td>
             <td className="px-3 py-2 whitespace-nowrap">{(r.cluster.tracked?.tags ?? []).slice(0, 3).map((t) => (
-              <span key={t} className="inline-block mr-1 px-1.5 rounded-md bg-white/[0.05] text-[10.5px]">{t}</span>))}</td>
+              <span key={t} className="inline-block mr-1 px-1.5 h-[18px] !leading-[18px] rounded-[5px] bg-white/[0.06] text-[11px]">{t}</span>))}</td>
             {cols.map((c) => <td key={c.key} className="px-3 py-2 text-right font-mono whitespace-nowrap max-w-[180px] truncate" title={show(valueOf(r, c))}>{show(valueOf(r, c))}</td>)}
           </tr>
         );

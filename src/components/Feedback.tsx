@@ -11,10 +11,7 @@
  */
 
 import { useState } from 'react';
-import {
-  MessageSquare, Send, Bug, Sparkles, MessageCircle,
-  Check, CircleDashed, Activity, AlertTriangle, Loader2,
-} from 'lucide-react';
+import { Send, Bug, Sparkles, MessageCircle, Check, AlertTriangle, Loader2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
   submitFeedback, useFeedback,
@@ -29,10 +26,10 @@ const CATEGORIES: { id: FeedbackCategory; label: string; icon: LucideIcon; descr
   { id: 'general', label: 'General', icon: MessageCircle, description: 'Anything else' },
 ];
 
-const STATUS_META: Record<FeedbackStatus, { label: string; icon: LucideIcon; cls: string }> = {
-  open:     { label: 'Open',     icon: CircleDashed, cls: 'text-zinc-400 bg-zinc-500/10 ring-zinc-500/20' },
-  triaged:  { label: 'Triaged',  icon: Activity,     cls: 'text-cyan-300 bg-cyan-500/10 ring-cyan-500/30' },
-  resolved: { label: 'Resolved', icon: Check,        cls: 'text-emerald-300 bg-emerald-500/10 ring-emerald-500/30' },
+const STATUS_META: Record<FeedbackStatus, { label: string; cls: string }> = {
+  open:     { label: 'Open',     cls: '' },
+  triaged:  { label: 'Triaged',  cls: '!text-oracle-accent !bg-oracle-accent/[0.12]' },
+  resolved: { label: 'Resolved', cls: '!text-[var(--v-ok)] !bg-[var(--v-ok)]/[0.12]' },
 };
 
 const fmtRelative = (ms: number): string => {
@@ -76,100 +73,48 @@ const FeedbackForm = ({ onSubmitted }: { onSubmitted?: () => void }) => {
 
   if (!user) {
     return (
-      <section className="glass-panel rounded-2xl p-6 text-[12px] text-oracle-muted leading-relaxed">
-        <p className="text-sm text-white font-medium mb-1">Sign in to submit feedback</p>
-        <p>Use the Sign in command (⌘K → Sign in) to authenticate, then come back here.</p>
+      <section className="panel p-4">
+        <p className="text-[13px] font-semibold">Sign in to send feedback</p>
+        <p className="text-[12.5px] text-[var(--v-dim)] mt-1">Use the button at the bottom of the sidebar, or ⌘K and “Sign in”, then come back here.</p>
       </section>
     );
   }
 
   return (
-    <section className="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
-      <header>
-        <h2 className="text-base font-semibold text-white">Send feedback</h2>
-        <p className="text-[11px] text-oracle-muted mt-0.5">
-          Bugs, feature requests, anything else. Submissions are private to you and admin; you can see your own history below.
-        </p>
-      </header>
+    <section className="panel p-4 grid gap-4">
+      <p className="text-[12.5px] text-[var(--v-dim)] leading-relaxed">Bugs, feature requests, anything else. Only you and the admin can see what you send.</p>
 
-      {/* category radio */}
-      <div>
-        <label className="text-[10px] font-semibold uppercase tracking-[0.18em] text-oracle-muted mb-2 block">Category</label>
-        <div className="grid grid-cols-3 gap-2">
-          {CATEGORIES.map((c) => {
-            const Icon = c.icon;
-            const active = category === c.id;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setCategory(c.id)}
-                disabled={busy}
-                className={`flex flex-col items-center gap-1.5 px-3 py-2.5 rounded-lg border transition-colors ${
-                  active
-                    ? 'bg-oracle-accent/15 border-oracle-accent/40 text-white'
-                    : 'bg-white/[0.03] border-white/10 text-oracle-muted hover:text-white hover:border-white/20'
-                }`}
-                title={c.description}
-              >
-                <Icon size={14} />
-                <span className="text-[11px] font-bold uppercase tracking-widest">{c.label}</span>
-              </button>
-            );
-          })}
+      <div className="grid gap-1.5 justify-items-start">
+        <span className="caps">Category</span>
+        <div className="seg" role="group" aria-label="Category">
+          {CATEGORIES.map((c) => (
+            <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => setCategory(c.id)} disabled={busy} title={c.description}
+                    className="inline-flex items-center gap-1.5"><c.icon size={12} />{c.label}</button>
+          ))}
         </div>
       </div>
 
-      {/* title */}
-      <div>
-        <label className="text-[10px] font-semibold uppercase tracking-[0.18em] text-oracle-muted mb-2 block">Title</label>
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          disabled={busy}
-          maxLength={120}
-          placeholder="Short summary"
-          className="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-sm text-white outline-none focus:border-oracle-accent/60"
-        />
-      </div>
+      <label className="grid gap-1.5">
+        <span className="caps">Title</span>
+        <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy} maxLength={120} placeholder="Short summary" className="field" />
+      </label>
 
-      {/* message */}
-      <div>
-        <label className="text-[10px] font-semibold uppercase tracking-[0.18em] text-oracle-muted mb-2 block">Details</label>
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          disabled={busy}
-          maxLength={4000}
-          rows={6}
-          placeholder="What happened? Steps to reproduce, expected vs. actual, anything that helps."
-          className="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-sm text-white outline-none focus:border-oracle-accent/60 font-mono leading-relaxed resize-y"
-        />
-        <p className="text-[10px] text-oracle-muted/60 mt-1 text-right">{message.length} / 4000</p>
-      </div>
+      <label className="grid gap-1.5">
+        <span className="caps">Details</span>
+        <textarea value={message} onChange={(e) => setMessage(e.target.value)} disabled={busy} maxLength={4000} rows={6}
+                  placeholder="What happened? Steps to reproduce, expected vs. actual, anything that helps." className="field !resize-y" />
+      </label>
 
       {error && (
-        <p className="text-[12px] text-rose-300 px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/20 break-words">
-          <AlertTriangle size={12} className="inline mr-1" />
-          {error}
-        </p>
-      )}
-      {success && (
-        <p className="text-[12px] text-emerald-300 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-          <Check size={12} className="inline mr-1" />
-          Thanks — feedback submitted.
-        </p>
+        <p role="alert" className="flex items-start gap-2 text-[12px] text-[var(--v-err)] px-3 py-2 rounded-lg bg-[var(--v-err)]/10 break-words"><AlertTriangle size={13} className="flex-none mt-0.5" />{error}</p>
       )}
 
-      <footer className="flex items-center justify-end gap-2">
-        <button
-          onClick={submit}
-          disabled={!canSubmit || busy}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-widest bg-oracle-accent text-white hover:bg-oracle-accent/90 disabled:bg-white/[0.05] disabled:text-oracle-muted disabled:cursor-not-allowed transition-colors"
-        >
-          {busy ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />}
-          {busy ? 'Sending…' : 'Submit feedback'}
+      <footer className="flex items-center gap-3">
+        <span className="text-[11.5px] text-[var(--v-faint)] tabular-nums">{message.length} / 4000</span>
+        {success && <span role="status" className="flex items-center gap-1.5 text-[12px] text-[var(--v-ok)]"><Check size={13} />Thanks, feedback sent.</span>}
+        <button type="button" onClick={submit} disabled={!canSubmit || busy} className="btn btn-primary ml-auto">
+          {busy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}
+          {busy ? 'Sending…' : 'Send feedback'}
         </button>
       </footer>
     </section>
@@ -181,26 +126,15 @@ const FeedbackForm = ({ onSubmitted }: { onSubmitted?: () => void }) => {
 const FeedbackRow = ({ item, isAdminView }: { item: Feedback; isAdminView: boolean }) => {
   const Cat = CATEGORIES.find((c) => c.id === item.category)?.icon || MessageCircle;
   const status = STATUS_META[item.status];
-  const StatusIcon = status.icon;
   return (
-    <article className="glass-panel rounded-xl p-4 flex flex-col gap-2">
-      <header className="flex items-start justify-between gap-3 flex-wrap">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            <Cat size={12} className="text-oracle-muted shrink-0" />
-            <h3 className="text-sm font-semibold text-white truncate">{item.title}</h3>
-          </div>
-          <p className="text-[10px] text-oracle-muted">
-            {fmtRelative(item.submitted_at_ms)}
-            {isAdminView && item.user_email && <> · <span className="font-mono">{item.user_email}</span></>}
-          </p>
-        </div>
-        <span className={`inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] font-medium rounded-full px-2 py-0.5 ring-1 shrink-0 ${status.cls}`}>
-          <StatusIcon size={10} />
-          {status.label}
-        </span>
+    <article className="panel px-4 py-3.5">
+      <header className="flex items-center gap-2">
+        <Cat size={13} className="text-[var(--v-dim)] flex-none" />
+        <h3 className="text-[13px] font-semibold truncate flex-1">{item.title}</h3>
+        <span className={`pill flex-none ${status.cls}`}>{status.label}</span>
       </header>
-      <p className="text-[12px] text-oracle-muted leading-relaxed whitespace-pre-wrap break-words">{item.message}</p>
+      <p className="text-[12.5px] text-oracle-muted leading-relaxed whitespace-pre-wrap break-words mt-1.5">{item.message}</p>
+      <p className="text-[11px] text-[var(--v-faint)] mt-2">{fmtRelative(item.submitted_at_ms)}{isAdminView && item.user_email && ` · ${item.user_email}`}</p>
     </article>
   );
 };
@@ -211,38 +145,14 @@ const FeedbackHistory = () => {
   const { feedback, loading, error } = useFeedback(!isAdmin);
 
   if (!user) return null;
-  if (loading) {
-    return (
-      <section className="glass-panel rounded-2xl p-6 text-[12px] text-oracle-muted flex items-center gap-2">
-        <Loader2 size={14} className="animate-spin" />
-        Loading {isAdmin ? 'all feedback' : 'your feedback'}…
-      </section>
-    );
-  }
-  if (error) {
-    return (
-      <section className="glass-panel rounded-2xl p-5 text-rose-300 text-[12px]">
-        Failed to load feedback: {error}
-      </section>
-    );
-  }
-  if (feedback.length === 0) {
-    return (
-      <section className="text-[12px] text-oracle-muted text-center py-6 opacity-70">
-        {isAdmin ? 'No feedback submitted yet.' : 'You haven\'t submitted any feedback yet.'}
-      </section>
-    );
-  }
+  if (loading) return <p className="flex items-center gap-2 px-1 text-[12.5px] text-[var(--v-dim)]"><Loader2 size={13} className="animate-spin" />Loading {isAdmin ? 'all feedback' : 'your feedback'}…</p>;
+  if (error) return <p role="alert" className="px-3.5 py-2.5 rounded-[9px] bg-[var(--v-err)]/10 text-[12.5px] text-[var(--v-err)]">Couldn't load feedback: {error}</p>;
+  if (feedback.length === 0) return <p className="px-1 text-[12.5px] text-[var(--v-faint)]">{isAdmin ? 'No feedback yet.' : "You haven't sent any feedback yet."}</p>;
 
   return (
-    <section className="flex flex-col gap-3">
-      <header className="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-oracle-muted">
-        <MessageSquare size={12} className="text-oracle-accent opacity-80" />
-        {isAdmin ? <>All feedback <span className="text-oracle-muted/60">· {feedback.length}</span></> : <>Your history <span className="text-oracle-muted/60">· {feedback.length}</span></>}
-      </header>
-      <div className="grid grid-cols-1 gap-3">
-        {feedback.map((f) => <FeedbackRow key={f.id} item={f} isAdminView={!!isAdmin} />)}
-      </div>
+    <section className="grid gap-2.5">
+      <h2 className="px-1 text-[13px] font-semibold">{isAdmin ? 'All feedback' : 'Your feedback'} <span className="font-normal text-[var(--v-faint)] tabular-nums">{feedback.length}</span></h2>
+      {feedback.map((f) => <FeedbackRow key={f.id} item={f} isAdminView={!!isAdmin} />)}
     </section>
   );
 };
@@ -250,13 +160,7 @@ const FeedbackHistory = () => {
 
 // ─── tab entry ───────────────────────────────────────────────────────────
 export const FeedbackView = () => (
-  <div className="flex flex-col gap-8 max-w-3xl">
-    <header>
-      <h1 className="text-2xl font-extralight text-white mb-1 italic tracking-tight">Feedback</h1>
-      <p className="text-[10px] text-oracle-muted uppercase tracking-[0.3em] font-black opacity-40">
-        Bugs · feature requests · anything else
-      </p>
-    </header>
+  <div className="grid content-start gap-5 max-w-[640px] mx-auto pt-4 pb-10">
     <FeedbackForm />
     <FeedbackHistory />
   </div>

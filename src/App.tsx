@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Activity } from 'lucide-react';
 import { Compare } from './components/Compare';
 import { ModelsView } from './components/models/ModelsView';
 import { RegisterModel } from './components/models/RegisterModel';
@@ -11,11 +10,9 @@ import { CommandPalette } from './components/CommandPalette';
 import type { PaletteAction } from './components/CommandPalette';
 import { AuthModal } from './components/AuthModal';
 import { CancelSubscriptionDialog } from './components/CancelSubscriptionDialog';
-import { SidePanel } from './components/SidePanel';
-import { NAV_GROUPS, findNavItem } from './lib/nav';
-import { TitleBar } from './components/shell/TitleBar';
-import { NavRail } from './components/shell/NavRail';
-import { StatusBar } from './components/shell/StatusBar';
+import { findNavItem } from './lib/nav';
+import { Sidebar, SidebarDrawer, WindowStrip } from './components/shell/Sidebar';
+import { TopBar } from './components/shell/TopBar';
 import { CardTable } from './components/fleet/CardTable';
 import type { FitPreview, JobPreset } from './components/fleet/CardTable';
 import { SiliconPanels } from './components/silicon/SiliconPanels';
@@ -70,25 +67,23 @@ const ConsoleView = ({
   }, [events.length]);
   return (
     <>
-      <div className="flex justify-between items-center px-4 sm:px-6 py-4 border-b border-white/[0.04]">
-        <span className="caps">
-          Cluster Event Stream · {events.length}/{200} entries
-        </span>
-        <Activity size={14} className={`${runsActive.length > 0 ? 'text-oracle-cyan animate-pulse' : 'text-oracle-muted/30'}`} />
+      <div className="flex items-center gap-2 px-4 pt-3.5 pb-2">
+        <h2 className="text-[13px] font-semibold">Events</h2>
+        {runsActive.length > 0 && <span className="w-1.5 h-1.5 rounded-full bg-oracle-accent animate-nexus-breathe" title="Runs in flight" />}
+        <span className="ml-auto text-[11.5px] text-[var(--v-faint)] tabular-nums">{events.length} event{events.length === 1 ? '' : 's'}</span>
       </div>
-      <div className="flex-1 min-h-0 p-3 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar font-mono text-[10px] sm:text-[11px] leading-relaxed text-zinc-500 selection:bg-oracle-accent/40 antialiased">
+      <div className="flex-1 min-h-0 px-2 pb-2 overflow-y-auto custom-scrollbar font-mono text-[11.5px] leading-[1.6]">
         {events.length === 0 ? (
-          <div className="px-2 sm:px-4 py-2 text-zinc-600 italic">Waiting for the first state delta…</div>
+          <div className="px-2 py-2 text-[var(--v-dim)]">Waiting for the first change…</div>
         ) : (
-          events.map((e, i) => (
+          events.map((e) => (
             <div
               key={e.id}
-              className={`flex gap-3 sm:gap-6 hover:bg-white/[0.02] px-2 sm:px-4 py-1.5 rounded-lg transition-colors ${e.severity === 'error' ? 'bg-red-500/5' : ''} ${severityClass(e.severity)}`}
+              className={`flex gap-3.5 px-2 py-[3px] rounded-md hover:bg-[var(--v-s2)] ${severityClass(e.severity)}`}
             >
-              <span className="w-6 sm:w-10 text-right text-zinc-800 select-none font-black italic opacity-20 flex-shrink-0">{i + 1}</span>
-              <span className="text-zinc-600 shrink-0 font-mono opacity-70">{fmtConsoleTs(e.ts)}</span>
-              <span className="text-zinc-500 shrink-0 uppercase tracking-widest text-[9px] font-black opacity-60 w-12">[{e.source}]</span>
-              <span className="break-all tracking-tighter">{e.message}</span>
+              <span className="text-[var(--v-faint)] shrink-0 tabular-nums">{fmtConsoleTs(e.ts)}</span>
+              <span className="text-[var(--v-faint)] shrink-0 w-12">{e.source}</span>
+              <span className="min-w-0 break-words">{e.message}</span>
             </div>
           ))
         )}
@@ -97,9 +92,6 @@ const ConsoleView = ({
     </>
   );
 };
-
-
-
 
 // A link into the app (/?tab=mission&run=j-…), as a push notification opens: read once at load, then
 // dropped from the address bar.
@@ -117,7 +109,14 @@ export default function App() {
   }, []);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [authPromptOpen, setAuthPromptOpen] = useState(false);
-  const [sidePanelOpen, setSidePanelOpen] = useState(false);
+  // The sidebar: a column you can shut (remembered) in a wide window, a drawer in a narrow one.
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => { try { return localStorage.getItem('nexus.sidebar') !== 'shut'; } catch { return true; } });
+  useEffect(() => { try { localStorage.setItem('nexus.sidebar', sidebarOpen ? 'open' : 'shut'); } catch { /* storage blocked */ } }, [sidebarOpen]);
+  const toggleSidebar = () => {
+    if (window.matchMedia('(min-width: 768px)').matches) setSidebarOpen((o) => !o);
+    else setDrawerOpen((o) => !o);
+  };
   const [compareSweepPreselect, setCompareSweepPreselect] = useState<string | null>(null);
   const [compareIdsPreselect, setCompareIdsPreselect] = useState<string[] | null>(null);
   const [registerModelRun, setRegisterModelRun] = useState<Run | null>(null);
@@ -149,12 +148,15 @@ export default function App() {
     setRegisterModelRun(run);
   };
 
-  // Global ⌘K / Ctrl+K listener
+  // Global ⌘K (palette) and ⌘\ (sidebar)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPaletteOpen((o) => !o);
+      } else if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+        e.preventDefault();
+        toggleSidebar();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -197,35 +199,38 @@ export default function App() {
   const summary = useMemo(() => summariseFleet(fleet.pods), [fleet.pods]);
   const utilHistory = useUtilHistory(summary.avgUtil);
   const activeNavItem = findNavItem(activeTab);
-  const activeGroup = NAV_GROUPS.find((g) => g.items.some((i) => i.id === activeTab))?.label ?? null;
   const canAct = (run: Run) => isAdmin || (!!user && run.created_by_uid === user.uid);
+
+  const sidebar = {
+    activeTab, onSelect: setActiveTab, counts: { mission: liveRuns.length },
+    fleet: summary, fleetLoading: fleet.loading, fleetError: fleet.error, activeRuns: liveRuns.length,
+    onOpenPalette: () => setPaletteOpen(true), onCancelSubscription: () => setCancelSubOpen(true),
+  };
 
   return (
     <>
-      <div className="h-[100dvh] flex flex-col text-oracle-text overflow-hidden font-sans antialiased">
-        <TitleBar
-          section={activeGroup}
-          page={activeNavItem?.label ?? null}
-          utilHistory={utilHistory}
-          avgUtil={summary.avgUtil}
-          onOpenPalette={() => setPaletteOpen(true)}
-          onOpenNav={() => setSidePanelOpen(true)}
-          onCancelSubscription={() => setCancelSubOpen(true)}
-          notices={notices.items}
-          unread={notices.unread}
-          onOpenNotice={openNotice}
-        />
+      <div className="relative h-[100dvh] flex text-oracle-text overflow-hidden font-sans antialiased">
+        <WindowStrip />
+        <Sidebar open={sidebarOpen} {...sidebar} />
 
-        {/* Rail and content float on the canvas with even gaps — nothing runs edge to edge. */}
-        <div className="flex-1 min-h-0 flex gap-3.5 px-2 md:px-3.5 pt-1">
-          <NavRail activeTab={activeTab} onSelect={setActiveTab} badges={{ mission: liveRuns.length > 0 }} />
+        <div className="flex-1 min-w-0 flex flex-col">
+          <TopBar
+            page={activeNavItem}
+            sidebarOpen={sidebarOpen}
+            onToggleSidebar={toggleSidebar}
+            utilHistory={utilHistory}
+            avgUtil={summary.avgUtil}
+            notices={notices.items}
+            unread={notices.unread}
+            onOpenNotice={openNotice}
+          />
 
-          <main className="flex-1 min-w-0 min-h-0 flex flex-col relative">
+          <main className="flex-1 min-w-0 min-h-0 flex flex-col relative px-3 pb-3">
             <AnimatePresence mode="wait">
 
               {/* FLEET — live cluster map */}
               {activeTab === 'cluster' && (
-                <motion.div key="fleet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex-1 min-h-0 flex flex-col">
+                <motion.div key="fleet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                   <CardTable
                     pods={fleet.pods}
                     runs={allRuns}
@@ -241,7 +246,7 @@ export default function App() {
 
               {/* MISSION — run timeline */}
               {activeTab === 'mission' && (
-                <motion.div key="mission" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex-1 min-h-0 flex flex-col">
+                <motion.div key="mission" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                   {missionView === 'runs' ? (
                     <RunWorkbench
                       runs={allRuns}
@@ -279,14 +284,14 @@ export default function App() {
 
               {/* CONSOLE VIEW — the fleet and run event stream */}
               {activeTab === 'terminal' && (
-                <motion.div key="console" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 flex flex-col panel overflow-hidden">
+                <motion.div key="console" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col panel overflow-hidden">
                    <ConsoleView pods={fleet.pods} runsActive={runs.active} runsRecent={runs.recent} />
                 </motion.div>
               )}
 
               {/* SWEEPS — the coordinator's sweeps, grouped from /runs by sweep_id */}
               {activeTab === 'sweeps' && (
-                <motion.div key="sweeps" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex-1 min-h-0 flex flex-col">
+                <motion.div key="sweeps" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                   <SweepsView
                     runs={allRuns}
                     pods={fleet.pods}
@@ -300,21 +305,21 @@ export default function App() {
 
               {/* MODELS — artifacts (fermion_track) and the model registry built on them */}
               {activeTab === 'models' && (
-                <motion.div key="models" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex-1 min-h-0 flex flex-col">
+                <motion.div key="models" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                   <ModelsView runs={allRuns} pods={fleet.pods} onOpenRun={(id) => { setMissionRunId(id); setMissionView('runs'); setActiveTab('mission'); }} />
                 </motion.div>
               )}
 
               {/* INFERENCE — serve a GGUF model on the cluster (phase 3) */}
               {activeTab === 'inference' && (
-                <motion.div key="inference" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex-1 min-h-0 flex flex-col">
+                <motion.div key="inference" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                   <InferenceView pods={fleet.pods} />
                 </motion.div>
               )}
 
               {/* COMPARE — overlay any metric of 2–10 runs, config diff, summary */}
               {activeTab === 'compare' && (
-                <motion.div key="compare" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex-1 min-h-0 flex flex-col">
+                <motion.div key="compare" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                   <Compare
                     runs={allRuns}
                     preselectSweepId={compareSweepPreselect}
@@ -326,7 +331,7 @@ export default function App() {
 
               {/* EXPERIMENTS — every run's config and results: sort, filter, group (tab id kept from Analytics) */}
               {activeTab === 'analytics' && (
-                <motion.div key="experiments" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex-1 min-h-0 flex flex-col">
+                <motion.div key="experiments" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                   <RunsTable
                     runs={allRuns}
                     pods={fleet.pods}
@@ -338,28 +343,28 @@ export default function App() {
 
               {/* SILICON VIEW — live /pods utilisation */}
               {activeTab === 'hardware' && (
-                <motion.div key="silicon" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 min-h-0 flex flex-col">
+                <motion.div key="silicon" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                    <SiliconPanels pods={fleet.pods} runs={allRuns} />
                 </motion.div>
               )}
 
               {/* ARCHITECTURE VIEW — Reference: how it's built */}
               {activeTab === 'architecture' && (
-                <motion.div key="architecture" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 flex flex-col panel overflow-hidden">
+                <motion.div key="architecture" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                    <Architecture />
                 </motion.div>
               )}
 
               {/* METHODOLOGY VIEW — Reference: why those choices */}
               {activeTab === 'methodology' && (
-                <motion.div key="methodology" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 flex flex-col panel overflow-hidden">
+                <motion.div key="methodology" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 min-h-0 flex flex-col">
                    <Methodology />
                 </motion.div>
               )}
 
               {/* FEEDBACK VIEW — user-submitted bugs / features / general */}
               {activeTab === 'feedback' && (
-                <motion.div key="feedback" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 p-2 sm:p-4 md:p-6 overflow-y-auto custom-scrollbar">
+                <motion.div key="feedback" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="flex-1 overflow-y-auto custom-scrollbar">
                    <FeedbackView />
                 </motion.div>
               )}
@@ -367,14 +372,6 @@ export default function App() {
             </AnimatePresence>
           </main>
         </div>
-
-        <StatusBar
-          fleet={summary}
-          fleetLoading={fleet.loading}
-          fleetError={fleet.error}
-          activeRuns={liveRuns.length}
-          onOpenPalette={() => setPaletteOpen(true)}
-        />
       </div>
 
       <CommandPalette
@@ -401,12 +398,7 @@ export default function App() {
         open={cancelSubOpen}
         onClose={() => setCancelSubOpen(false)}
       />
-      <SidePanel
-        open={sidePanelOpen}
-        onClose={() => setSidePanelOpen(false)}
-        activeTab={activeTab}
-        onSelect={setActiveTab}
-      />
+      <SidebarDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} {...sidebar} />
     </>
   );
 }

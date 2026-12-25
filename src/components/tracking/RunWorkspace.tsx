@@ -39,12 +39,12 @@ export function RunWorkspace({ run, live, systemColor, compact = false }: {
   const media = Object.entries(metrics?.media ?? {}).filter(([k]) => !query.trim() || k.toLowerCase().includes(query.trim().toLowerCase()));
   if (!total && !media.length) {
     return (
-      <div className="panel px-5 py-5">
-        <div className="flex items-center gap-2"><Activity size={14} className="text-[var(--v-dim)]" /><h4 className="text-[13px] font-medium">Charts</h4></div>
+      <div className="panel p-4">
+        <div className="flex items-center gap-2"><Activity size={14} className="text-[var(--v-dim)]" /><h4 className="text-[13px] font-semibold">Charts</h4></div>
         {loading ? <p className="text-[12px] text-[var(--v-dim)] mt-2">Loading…</p> : (
           <div className="text-[12px] text-[var(--v-dim)] mt-2 leading-relaxed">
             <p>{run.status === 'queued' || run.status === 'starting' ? 'Nothing logged yet.' : 'This run logged no metrics.'} Log them from the job with fermion_track, which every cluster job can import:</p>
-            <pre className="sunk mt-2.5 rounded-[14px] px-3.5 py-3 text-[11px] font-mono text-oracle-muted whitespace-pre leading-relaxed overflow-x-auto">{`import fermion_track as wandb     # wandb's API, free
+            <pre className="sunk mt-2.5 rounded-lg px-3.5 py-3 text-[11px] font-mono text-oracle-muted whitespace-pre leading-relaxed overflow-x-auto">{`import fermion_track as wandb     # wandb's API, free
 wandb.init(config={"lr": 3e-4})
 wandb.log({"train/loss": loss}, step=step)`}</pre>
           </div>
@@ -54,33 +54,33 @@ wandb.log({"train/loss": loss}, step=step)`}</pre>
   }
 
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="panel flex items-center gap-3 px-[18px] py-3 flex-wrap">
-        <h4 className="text-[13px] font-medium">Charts</h4>
+    <div className="flex flex-col gap-3">
+      <div className="panel flex items-center gap-3 pl-4 pr-2.5 py-2.5 flex-wrap">
+        <h4 className="text-[13px] font-semibold">Charts</h4>
         <span className="text-[11.5px] text-[var(--v-dim)]">
           {total} metric{total === 1 ? '' : 's'}{media.length ? ` · ${media.length} image key${media.length === 1 ? '' : 's'}` : ''}{metrics?.updatedMs ? ` · updated ${formatAgo(metrics.updatedMs)}` : ''}{live && metrics && !metrics.done ? ' · live' : ''}
         </span>
         <label className="ml-auto flex items-center gap-2 text-[11.5px] text-[var(--v-dim)]" title="Exponential moving average, as in wandb">
           Smoothing
-          <input type="range" min={0} max={0.99} step={0.01} value={smoothing} onChange={(e) => setSmoothing(Number(e.target.value))} className="w-24 accent-[var(--v-ice,#B4C6E6)]" />
+          <input type="range" min={0} max={0.99} step={0.01} value={smoothing} onChange={(e) => setSmoothing(Number(e.target.value))} className="w-16" />
           <span className="font-mono w-8 text-right">{smoothing.toFixed(2)}</span>
         </label>
-        <label className="flex items-center gap-1.5 h-[28px] px-2.5 rounded-full bg-white/[0.03] text-[12px]">
-          <Search size={12} className="text-[var(--v-dim)]" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter metrics" className="bg-transparent outline-none w-28" />
+        <label className="search">
+          <Search size={12} className="flex-none" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter metrics" className="!w-24 !flex-none" />
         </label>
       </div>
       {[...groups.filter(([g]) => g !== 'System'), ...(media.length ? [['Media', []] as [string, string[]]] : []), ...groups.filter(([g]) => g === 'System')].map(([group, names]) => group === 'Media' ? (
         <section key="media">
-          <div className="caps px-1 pb-2">Media · {media.length}</div>
-          <div className="grid gap-3.5 grid-cols-1 xl:grid-cols-2">
+          <div className="px-1 pt-1 pb-2 text-[13px] font-semibold">Media <span className="font-normal text-[var(--v-faint)]">{media.length}</span></div>
+          <div className="grid gap-3 grid-cols-1 xl:grid-cols-2">
             {media.map(([key, items]) => <MediaPanel key={key} jobId={run.id} mediaKey={key} items={items} />)}
           </div>
         </section>
       ) : (
         <section key={group}>
-          <div className="caps px-1 pb-2">{group} · {names.length}</div>
-          <div className={`grid gap-3.5 ${compact ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-2'}`}>
+          <div className="px-1 pt-1 pb-2 text-[13px] font-semibold">{group} <span className="font-normal text-[var(--v-faint)]">{names.length}</span></div>
+          <div className={`grid gap-3 ${compact ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-2'}`}>
             {names.map((n) => {
               const s = series[n], sys = isSystem(n);
               const last = s.value.length ? s.value[s.value.length - 1] : NaN;

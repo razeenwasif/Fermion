@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogIn, LogOut, ChevronDown, Crown, ShieldCheck, Eye, Sparkles, User as UserIcon, Check } from 'lucide-react';
+import { LogIn, LogOut, ChevronsUpDown, Crown, ShieldCheck, Eye, Sparkles, User as UserIcon, Check } from 'lucide-react';
 import { useAuth, tierMeta } from '../lib/auth';
 import type { Tier } from '../lib/auth';
 import { AuthModal } from './AuthModal';
+
+// The account row at the foot of the sidebar; its menu opens upwards.
 
 interface AccountMenuProps {
   onCancelSubscription?: () => void;
@@ -17,14 +19,14 @@ export const AccountMenu = ({ onCancelSubscription }: AccountMenuProps = {}) => 
   const [menuOpen, setMenuOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
+  const [menuPos, setMenuPos] = useState<{ bottom: number; left: number } | null>(null);
 
-  // Recompute dropdown position when opened, and on window resize while open
+  // Recompute the menu's position when opened, and on window resize while open
   useLayoutEffect(() => {
     if (!menuOpen) return;
     const update = () => {
       const r = anchorRef.current?.getBoundingClientRect();
-      if (r) setMenuPos({ top: r.bottom + 8, right: window.innerWidth - r.right });
+      if (r) setMenuPos({ bottom: window.innerHeight - r.top + 6, left: r.left });
     };
     update();
     window.addEventListener('resize', update);
@@ -43,24 +45,19 @@ export const AccountMenu = ({ onCancelSubscription }: AccountMenuProps = {}) => 
       if (anchorRef.current?.contains(target)) return;
       setMenuOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
     document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
   }, [menuOpen]);
 
-  if (loading) {
-    return (
-      <div className="w-[30px] h-[30px] rounded-full bg-white/[0.06] animate-pulse" />
-    );
-  }
+  if (loading) return <div className="h-[42px] rounded-[9px] bg-[var(--v-s1)] animate-pulse" />;
 
   if (!user) {
     return (
       <>
-        <button
-          onClick={() => { setAuthMode('signin'); setAuthOpen(true); }}
-          className="btn btn-primary"
-        >
-          <LogIn size={12} />
+        <button type="button" onClick={() => { setAuthMode('signin'); setAuthOpen(true); }} className="btn btn-primary w-full">
+          <LogIn size={13} />
           Sign in
         </button>
         <AuthModal open={authOpen} initialMode={authMode} onClose={() => setAuthOpen(false)} />
@@ -72,32 +69,35 @@ export const AccountMenu = ({ onCancelSubscription }: AccountMenuProps = {}) => 
   const initials = (user.displayName || user.email || '?')
     .split(/[ @.]/).filter(Boolean).slice(0, 2)
     .map(s => s[0]?.toUpperCase()).join('');
+  const viewing = isAdmin && !!viewingAs && viewingAs !== 'admin';
+  const tierButton = (t: Tier, active: boolean, onClick: () => void) => (
+    <button key={t} type="button" onClick={onClick} aria-pressed={active}
+            className={`flex items-center gap-2 h-7 px-2.5 rounded-md text-[12px] transition-colors duration-100 ${active ? 'bg-[var(--v-active)] text-oracle-text' : 'text-[var(--v-dim)] hover:bg-[var(--v-s2)] hover:text-oracle-text'}`}>
+      <span className="w-1.5 h-1.5 rounded-full" style={{ background: tierMeta[t].color }} />
+      {tierMeta[t].label}
+      {active && <Check size={11} className="ml-auto text-oracle-accent" />}
+    </button>
+  );
+  const menuItem = 'w-full flex items-center gap-2.5 h-[30px] px-2.5 rounded-md text-left text-[12.5px] transition-colors duration-100 hover:bg-[var(--v-s2)]';
 
   return (
-    <div className="relative">
+    <>
       <button
         ref={anchorRef}
+        type="button"
         onClick={() => setMenuOpen((v) => !v)}
-        className="flex items-center gap-2 h-7 pl-0.5 pr-0.5 md:pr-2 rounded-full hover:bg-white/[0.06] transition-colors"
+        aria-label="Account"
+        aria-expanded={menuOpen}
+        className={`w-full flex items-center gap-2.5 px-2 h-[42px] rounded-[9px] text-left transition-colors duration-100 ${menuOpen ? 'bg-[var(--v-active)]' : 'hover:bg-[var(--v-s2)]'}`}
       >
-        <div
-          className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold flex-shrink-0"
-          style={{ background: meta.bg, color: meta.color, border: `1px solid ${meta.color}40` }}
-        >
+        <span className="w-6 h-6 rounded-full grid place-items-center text-[10px] font-semibold flex-none" style={{ background: meta.bg, color: meta.color }}>
           {initials || <UserIcon size={12} />}
-        </div>
-        <div className="hidden md:flex flex-col items-start leading-none">
-          <span className="text-[9px] font-mono text-oracle-muted opacity-60 truncate max-w-[120px]">
-            {user.email}
-          </span>
-          <span className="text-[9px] font-black uppercase tracking-widest mt-0.5" style={{ color: meta.color }}>
-            {meta.label}
-            {isAdmin && viewingAs && viewingAs !== 'admin' && (
-              <span className="text-oracle-muted opacity-60"> · viewing</span>
-            )}
-          </span>
-        </div>
-        <ChevronDown size={12} className={`hidden md:flex text-oracle-muted transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
+        </span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block text-[12px] text-oracle-text truncate">{user.displayName || user.email}</span>
+          <span className="block text-[10.5px] text-[var(--v-faint)]">{meta.label}{viewing && ' · viewing as'}</span>
+        </span>
+        <ChevronsUpDown size={12} className="text-[var(--v-faint)] flex-none" />
       </button>
 
       {createPortal(
@@ -105,137 +105,64 @@ export const AccountMenu = ({ onCancelSubscription }: AccountMenuProps = {}) => 
           {menuOpen && menuPos && (
             <motion.div
               ref={menuRef}
-              initial={{ opacity: 0, y: -8, scale: 0.97 }}
+              initial={{ opacity: 0, y: 4, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.97 }}
-              transition={{ duration: 0.15 }}
-              style={{ position: 'fixed', top: menuPos.top, right: menuPos.right }}
-              className="w-72 glass-panel rounded-2xl p-2 z-[300] shadow-[0_25px_60px_rgba(0,0,0,0.6)]"
+              exit={{ opacity: 0, y: 4, scale: 0.98 }}
+              transition={{ duration: 0.14, ease: 'easeOut' }}
+              style={{ position: 'fixed', bottom: menuPos.bottom, left: menuPos.left, transformOrigin: 'bottom left' }}
+              className="float w-[272px] p-1.5 z-[300]"
             >
-            {/* User info */}
-            <div className="px-3 py-3 border-b border-white/5 mb-2">
-              <p className="text-[12px] text-white font-bold tracking-tight truncate">
-                {user.displayName || user.email}
-              </p>
-              {user.displayName && (
-                <p className="text-[10px] text-oracle-muted font-mono mt-0.5 truncate">{user.email}</p>
-              )}
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-2 h-2 rounded-full"
-                    style={{ background: tierMeta[realTier].color, boxShadow: `0 0 8px ${tierMeta[realTier].color}` }}
-                  />
-                  <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: tierMeta[realTier].color }}>
-                    {tierMeta[realTier].label} Tier
-                  </span>
-                </div>
-                {realTier !== 'admin' && realTier !== 'pro' && (
-                  <button
-                    onClick={() => { upgradeTier('pro'); }}
-                    className="flex items-center gap-1 px-2 py-1 rounded-md bg-oracle-accent/20 hover:bg-oracle-accent/30 border border-oracle-accent/40 text-[9px] font-black uppercase tracking-widest text-white"
-                  >
-                    <Crown size={10} />
-                    Upgrade
-                  </button>
-                )}
-                {(realTier === 'pro' || realTier === 'field') && onCancelSubscription && (
-                  <button
-                    onClick={() => { setMenuOpen(false); onCancelSubscription(); }}
-                    className="flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.04] hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-[9px] font-black uppercase tracking-widest text-oracle-muted hover:text-red-300 transition-colors"
-                    title="Cancel your subscription and drop back to Free"
-                  >
-                    Cancel
-                  </button>
-                )}
-              </div>
-              <p className="text-[10px] text-oracle-muted mt-2 opacity-70">{tierMeta[realTier].description}</p>
-            </div>
-
-            {/* Admin: View as ... */}
-            {isAdmin && (
-              <div className="px-3 py-2 border-b border-white/5 mb-2">
-                <div className="flex items-center gap-2 mb-2">
-                  <Eye size={12} className="text-oracle-pink" />
-                  <span className="text-[9px] font-black text-oracle-muted uppercase tracking-[0.2em]">View As</span>
-                  {viewingAs && viewingAs !== 'admin' && (
-                    <span className="ml-auto text-[9px] font-mono text-oracle-pink">impersonating</span>
+              <div className="px-2.5 pt-2 pb-3">
+                <p className="text-[13px] font-semibold truncate">{user.displayName || user.email}</p>
+                {user.displayName && <p className="text-[11px] text-[var(--v-dim)] mt-0.5 truncate">{user.email}</p>}
+                <div className="mt-2.5 flex items-center gap-2">
+                  <span className="pill" style={{ color: tierMeta[realTier].color, background: tierMeta[realTier].bg }}>{tierMeta[realTier].label}</span>
+                  <span className="flex-1" />
+                  {realTier !== 'admin' && realTier !== 'pro' && (
+                    <button type="button" onClick={() => { upgradeTier('pro'); }} className="btn btn-accent !h-6"><Crown size={11} />Upgrade</button>
+                  )}
+                  {(realTier === 'pro' || realTier === 'field') && onCancelSubscription && (
+                    <button type="button" onClick={() => { setMenuOpen(false); onCancelSubscription(); }} className="btn btn-ghost !h-6"
+                            title="Cancel your subscription and drop back to Free">Cancel plan</button>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-1">
-                  {(['free', 'pro', 'field', 'admin'] as Tier[]).map((t) => {
-                    const tm = tierMeta[t];
-                    const active = (viewingAs ?? 'admin') === t;
-                    return (
-                      <button
-                        key={t}
-                        onClick={() => viewAsTier(t === 'admin' ? null : t)}
-                        className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[10px] font-black uppercase tracking-widest transition-all ${
-                          active ? 'border-white/20 bg-white/[0.06]' : 'border-white/5 hover:bg-white/[0.04]'
-                        }`}
-                        style={active ? { color: tm.color } : { color: '#94a3b8' }}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full" style={{ background: tm.color }} />
-                          {tm.label}
-                        </span>
-                        {active && <Check size={10} />}
-                      </button>
-                    );
-                  })}
-                </div>
+                <p className="text-[11px] text-[var(--v-dim)] mt-2 leading-snug">{tierMeta[realTier].description}</p>
               </div>
-            )}
 
-            {/* QA: quick tier switcher (non-admin) — temporary until real billing exists */}
-            {!isAdmin && (
-              <div className="px-3 py-2 border-b border-white/5 mb-2">
-                <div className="flex items-center gap-2 mb-2">
-                  <Sparkles size={12} className="text-oracle-cyan" />
-                  <span className="text-[9px] font-black text-oracle-muted uppercase tracking-[0.2em]">Dev · Set Tier</span>
+              {/* Admin: see the app as another tier would */}
+              {isAdmin && (
+                <div className="pb-2">
+                  <div className="section-label flex items-center gap-1.5 px-2.5 pb-1.5"><Eye size={11} />View as</div>
+                  <div className="grid grid-cols-2 gap-0.5">
+                    {(['free', 'pro', 'field', 'admin'] as Tier[]).map((t) => tierButton(t, (viewingAs ?? 'admin') === t, () => viewAsTier(t === 'admin' ? null : t)))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-3 gap-1">
-                  {(['free', 'pro', 'field'] as const).map((t) => {
-                    const tm = tierMeta[t];
-                    const active = realTier === t;
-                    return (
-                      <button
-                        key={t}
-                        onClick={() => upgradeTier(t)}
-                        className={`px-2 py-1.5 rounded-lg border text-[9px] font-black uppercase tracking-widest transition-all ${
-                          active ? 'border-white/20 bg-white/[0.06]' : 'border-white/5 hover:bg-white/[0.04]'
-                        }`}
-                        style={{ color: active ? tm.color : '#94a3b8' }}
-                      >
-                        {tm.label}
-                      </button>
-                    );
-                  })}
+              )}
+
+              {/* QA: quick tier switcher (non-admin), temporary until real billing exists */}
+              {!isAdmin && (
+                <div className="pb-2">
+                  <div className="section-label flex items-center gap-1.5 px-2.5 pb-1.5"><Sparkles size={11} />Dev · set tier</div>
+                  <div className="grid grid-cols-3 gap-0.5">
+                    {(['free', 'pro', 'field'] as const).map((t) => tierButton(t, realTier === t, () => upgradeTier(t)))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Actions */}
-            <button
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/5 text-left text-[11px] text-oracle-muted hover:text-white transition-colors"
-            >
-              <ShieldCheck size={14} />
-              <span>Account & Billing</span>
-              <span className="ml-auto text-[8px] font-mono opacity-40 uppercase">Soon</span>
-            </button>
-
-            <button
-              onClick={() => { setMenuOpen(false); signOut(); }}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-red-500/10 text-left text-[11px] text-red-300/80 hover:text-red-300 transition-colors"
-            >
-              <LogOut size={14} />
-              Sign Out
-            </button>
+              <button type="button" className={`${menuItem} text-[var(--v-dim)]`}>
+                <ShieldCheck size={13} />
+                Account & Billing
+                <span className="ml-auto text-[10.5px] text-[var(--v-faint)]">Soon</span>
+              </button>
+              <button type="button" onClick={() => { setMenuOpen(false); signOut(); }} className={`${menuItem} text-[var(--v-err)]`}>
+                <LogOut size={13} />
+                Sign out
+              </button>
             </motion.div>
           )}
         </AnimatePresence>,
         document.body
       )}
-    </div>
+    </>
   );
 };

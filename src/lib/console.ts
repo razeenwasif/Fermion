@@ -206,9 +206,9 @@ export const fmtConsoleTs = (ms: number): string => {
 /** Tailwind class for a given severity. */
 export const severityClass = (sev: ConsoleSeverity): string => {
   switch (sev) {
-    case 'success': return 'text-emerald-300';
-    case 'warn':    return 'text-amber-300';
-    case 'error':   return 'text-red-400';
-    case 'info':    return 'text-zinc-400';
+    case 'success': return 'text-[var(--v-ok)]';
+    case 'warn':    return 'text-[var(--v-warn)]';
+    case 'error':   return 'text-[var(--v-err)]';
+    case 'info':    return 'text-oracle-muted';
   }
 };
